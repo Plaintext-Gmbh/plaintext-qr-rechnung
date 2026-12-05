@@ -30,6 +30,8 @@ Start aus `~/.qr-zahlteil` nach `~/.slipper` (der alte Ordner bleibt stehen); al
 | macOS (Apple Silicon) | [Slipper-macos-arm64.dmg](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-macos-arm64.dmg) |
 | Linux (x64) | [Slipper-linux-x64.tar.gz](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-linux-x64.tar.gz) |
 
+**iPhone und iPad:** native App in [`ios/`](ios/README.md), gleiches Datenformat; App-Store-Eintrag in Vorbereitung.
+
 Alle Versionen und Prüfsummen (`SHA256SUMS.txt`): [Releases](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases).
 
 ### Starten
