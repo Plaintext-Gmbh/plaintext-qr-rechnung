@@ -78,7 +78,8 @@ public enum Zahlteil {
         linie(ctx, von: (0, 0), bis: (210, 0))
         linie(ctx, von: (62, 0), bis: (62, 105))
         ctx.setLineDash(phase: 0, lengths: [])
-        text(ctx, "✂", normal(12), x: 5, y: -2.6, breite: 10)
+        // Schere schwarz aus Zapf Dingbats, nicht als farbiges Emoji
+        text(ctx, "✂", CTFontCreateWithName("ZapfDingbatsITC" as CFString, 10, nil), x: 5, y: -2.2, breite: 10)
 
         // Empfangsschein (x 5 … 57)
         text(ctx, t.empfangsschein, fett(11), x: 5, y: 5, breite: 52)
@@ -113,9 +114,9 @@ public enum Zahlteil {
         qrCode(ctx, r.qrText, x: 67, y: 17)
         text(ctx, t.waehrung, fett(8), x: 67, y: 68, breite: 15)
         text(ctx, r.waehrung, normal(10), x: 67, y: 72, breite: 15)
-        text(ctx, t.betrag, fett(8), x: 78, y: 68, breite: 40)
+        text(ctx, t.betrag, fett(8), x: 83, y: 68, breite: 35)
         if let b = r.betrag {
-            text(ctx, betragAnzeige(b), normal(10), x: 78, y: 72, breite: 40)
+            text(ctx, betragAnzeige(b), normal(10), x: 83, y: 72, breite: 35)
         } else {
             ecken(ctx, x: 78, y: 72, b: 40, h: 15)
         }

@@ -360,6 +360,7 @@ struct PDFVorschau: UIViewRepresentable {
         DispatchQueue.main.async {
             if let d = v.document, let letzte = d.page(at: d.pageCount - 1) {
                 v.go(to: letzte)
+                v.scaleFactor = v.scaleFactorForSizeToFit
             }
         }
         return v
