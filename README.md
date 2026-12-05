@@ -31,6 +31,8 @@ keep working.
 | macOS (Apple silicon) | [Slipper-macos-arm64.dmg](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-macos-arm64.dmg) |
 | Linux (x64) | [Slipper-linux-x64.tar.gz](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-linux-x64.tar.gz) |
 
+**iPhone and iPad:** native app in [`ios/`](ios/README.md), same data format; App Store listing in preparation.
+
 All versions and checksums (`SHA256SUMS.txt`): [Releases](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases).
 
 ### Starting it
