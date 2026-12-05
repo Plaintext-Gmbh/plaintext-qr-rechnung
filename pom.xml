@@ -5,11 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>ch.plaintext</groupId>
-    <artifactId>slipper</artifactId>
-    <version>2.3.0</version>
-    <name>Slipper</name>
+    <artifactId>plaintext-qr-rechnung</artifactId>
+    <version>2.4.0</version>
+    <name>Plaintext QR-Rechnung</name>
     <description>Appends the Swiss QR-bill payment part to an invoice PDF or scan. Runs fully offline.</description>
-    <url>https://github.com/Plaintext-Gmbh/plaintext-slipper</url>
+    <url>https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung</url>
 
     <licenses>
         <license>
@@ -103,7 +103,7 @@
     </dependencies>
 
     <build>
-        <finalName>slipper</finalName>
+        <finalName>qr-rechnung</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

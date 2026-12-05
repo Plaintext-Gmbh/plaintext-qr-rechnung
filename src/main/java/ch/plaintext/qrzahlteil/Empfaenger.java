@@ -20,7 +20,7 @@ import java.util.function.Function;
 
 /**
  * Zahlungsempfänger: der Rechnungssteller selbst. Wird einmal eingetragen und lokal gemerkt
- * ({@code ~/.slipper/empfaenger.properties}; bis 2.2 unter {@code ~/.qr-zahlteil}, siehe {@link Datenordner}).
+ * ({@code ~/.plaintext-qr-rechnung/empfaenger.properties}; frühere Ordner siehe {@link Datenordner}).
  */
 public record Empfaenger(String name, String strasse, String hausnummer, String plz, String ort, String land,
                          String iban) {
@@ -50,7 +50,7 @@ public record Empfaenger(String name, String strasse, String hausnummer, String 
         p.setProperty("iban", iban);
         Files.createDirectories(datei.getParent());
         try (OutputStream out = Files.newOutputStream(datei)) {
-            p.store(out, "Slipper: Zahlungsempfaenger");
+            p.store(out, "Plaintext QR-Rechnung: Zahlungsempfaenger");
         }
     }
 

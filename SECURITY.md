@@ -12,6 +12,6 @@ Only the latest release receives fixes.
 
 ## Design
 
-Slipper runs fully offline: it opens no network connections and sends no telemetry. Input files are
+Plaintext QR-Bill runs fully offline: it opens no network connections and sends no telemetry. Input files are
 only read; the result is written to a new file next to the original. The payee data is stored locally in
-`~/.slipper/empfaenger.properties`.
+`~/.plaintext-qr-rechnung/empfaenger.properties`.

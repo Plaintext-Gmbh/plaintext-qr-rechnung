@@ -80,7 +80,7 @@ public final class Start {
     private static final Color INK_900 = new Color(0x0A0A14);
     static final String KONTAKT = "hello@plaintext.ch";
 
-    final JFrame fenster = new JFrame("Slipper");
+    final JFrame fenster = new JFrame("Plaintext QR-Rechnung");
     private final JLabel ablage = new JLabel(
             "<html><b style='font-size:1.15em'>Rechnung hierher ziehen</b><br>"
                     + "<span style='color:#6b6c80'>PDF oder Scan (JPG, PNG, TIFF) – oder klicken zum Auswählen</span></html>",
@@ -140,12 +140,12 @@ public final class Start {
             System.exit(Selbsttest.ausfuehren());
         }
         try {
-            Datenordner.uebernehmen(Datenordner.ALT, Datenordner.ORDNER);
+            Datenordner.uebernehmen(Datenordner.ORDNER, Datenordner.ALT);
         } catch (IOException e) {
-            System.err.println("Alte Daten aus " + Datenordner.ALT + " nicht übernommen: " + e); // alter Ordner bleibt unberührt
+            System.err.println("Alte Daten nicht nach " + Datenordner.ORDNER + " übernommen: " + e); // alter Ordner bleibt unberührt
         }
         System.setProperty("apple.laf.useScreenMenuBar", "true"); // macOS: Menü oben in der Systemleiste
-        System.setProperty("apple.awt.application.name", "Slipper");
+        System.setProperty("apple.awt.application.name", "Plaintext QR-Rechnung");
         SwingUtilities.invokeLater(() -> {
             aussehen();
             Start s = new Start();
@@ -385,7 +385,7 @@ public final class Start {
 
     /** Kopfzeile wie die Navigation von plaintext.ch: Signet, Name, feine Linie. */
     private static JPanel kopf() {
-        JLabel titel = new JLabel("Slipper", new Signet(26), SwingConstants.LEFT);
+        JLabel titel = new JLabel("Plaintext QR-Rechnung", new Signet(26), SwingConstants.LEFT);
         titel.setIconTextGap(10);
         titel.setFont(titel.getFont().deriveFont(Font.BOLD, titel.getFont().getSize2D() + 5));
         titel.setForeground(INK_900);
@@ -421,7 +421,7 @@ public final class Start {
         datei.addSeparator();
         datei.add(beenden);
         JMenu hilfe = new JMenu("Hilfe");
-        JMenuItem ueber = new JMenuItem("Über Slipper");
+        JMenuItem ueber = new JMenuItem("Über Plaintext QR-Rechnung");
         ueber.addActionListener(ev -> ueber());
         hilfe.add(ueber);
         JMenuBar leiste = new JMenuBar();
@@ -433,7 +433,7 @@ public final class Start {
     /** Schreibt die gespeicherten Eingaben (Zahlungsempfänger, gemerkte Korrekturen) in eine JSON-Datei, z.B. für einen zweiten Rechner. */
     private void exportieren() {
         JFileChooser w = new JFileChooser();
-        w.setSelectedFile(new File("slipper-daten.json"));
+        w.setSelectedFile(new File("plaintext-qr-rechnung-daten.json"));
         if (w.showSaveDialog(fenster) != JFileChooser.APPROVE_OPTION) {
             return;
         }
@@ -453,7 +453,7 @@ public final class Start {
     /** Liest einen Export, prüft ihn und ersetzt nach Rückfrage die gespeicherten Eingaben. */
     private void importieren() {
         JFileChooser w = new JFileChooser();
-        w.setFileFilter(new FileNameExtensionFilter("Slipper-Daten (JSON)", "json"));
+        w.setFileFilter(new FileNameExtensionFilter("QR-Rechnung-Daten (JSON)", "json"));
         if (w.showOpenDialog(fenster) != JFileChooser.APPROVE_OPTION) {
             return;
         }
@@ -484,14 +484,14 @@ public final class Start {
     private void ueber() {
         String version = Start.class.getPackage().getImplementationVersion();
         JOptionPane.showMessageDialog(fenster, """
-                Slipper %s
+                Plaintext QR-Rechnung %s
                 © Plaintext GmbH · Mozilla Public License 2.0
-                https://github.com/Plaintext-Gmbh/plaintext-slipper
+                https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung
 
                 Läuft komplett lokal: kein Netz, keine Telemetrie.
                 Bereitstellung «as is», ohne Gewähr; gepflegt nach best effort.
                 Rückmeldungen und Sicherheitsbefunde: %s""".formatted(version == null ? "(Entwicklung)" : version, KONTAKT),
-                "Über Slipper", JOptionPane.INFORMATION_MESSAGE, new Signet(56));
+                "Über Plaintext QR-Rechnung", JOptionPane.INFORMATION_MESSAGE, new Signet(56));
     }
 
     private static JPanel paar(JComponent a, JComponent b) {
