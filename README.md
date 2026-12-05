@@ -54,8 +54,14 @@ All versions and checksums (`SHA256SUMS.txt`): [Releases](https://github.com/Pla
 the invoice already contains a valid one); with a normal IBAN there is no reference, or choose *SCOR* for a
 creditor reference (ISO 11649).
 
-**Moving to another computer:** menu *Datei → Daten exportieren …* writes the remembered entries (payee and
-account) to a readable JSON file; *Datei → Daten importieren …* loads them again. The import checks required
+**Remembered corrections:** when you change the payer, currency, reference type, billing information or
+language of the payment part compared with what was recognised, the app remembers it for that invoice (same
+IBAN on the invoice and same recognised payer). Next time such an invoice is dropped in, the button
+*Gemerkte Korrekturen einfüllen* appears and fills in the same corrections. Amount, reference and message are
+never remembered, as they change with every invoice. Stored in `~/.qr-zahlteil/korrekturen.json`.
+
+**Moving to another computer:** menu *Datei → Daten exportieren …* writes the payee, account and remembered
+corrections to a readable JSON file; *Datei → Daten importieren …* loads them again. The import checks required
 fields and the IBAN check digit and asks before it replaces anything.
 
 **Limits:** password-protected PDFs (open password) cannot be processed. The user interface is in German; the

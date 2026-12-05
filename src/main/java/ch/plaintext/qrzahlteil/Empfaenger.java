@@ -4,13 +4,11 @@
 
 package ch.plaintext.qrzahlteil;
 
-import com.formdev.flatlaf.json.Json;
 import net.codecrete.qrbill.generator.Payments;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -56,10 +54,7 @@ public record Empfaenger(String name, String strasse, String hausnummer, String 
         }
     }
 
-    /** Kennung im Export, damit beim Import keine fremde JSON-Datei durchrutscht. */
-    static final String FORMAT = "qr-zahlteil-daten";
-
-    private Map<String, String> felder() {
+    Map<String, String> felder() {
         Map<String, String> m = new LinkedHashMap<>();
         m.put("name", name);
         m.put("strasse", strasse);
@@ -71,53 +66,12 @@ public record Empfaenger(String name, String strasse, String hausnummer, String 
         return m;
     }
 
-    /** Export aller gespeicherten Eingaben als lesbares JSON (Menü «Daten exportieren…»). */
-    public String alsJson() {
-        StringBuilder b = new StringBuilder("{\n  \"format\": \"" + FORMAT + "\",\n  \"version\": 1,\n  \"empfaenger\": {");
-        String trenner = "\n";
-        for (Map.Entry<String, String> e : felder().entrySet()) {
-            b.append(trenner).append("    \"").append(e.getKey()).append("\": \"").append(jsonText(e.getValue())).append('"');
-            trenner = ",\n";
-        }
-        return b.append("\n  }\n}\n").toString();
-    }
-
-    private static String jsonText(String s) {
-        StringBuilder b = new StringBuilder();
-        for (char c : (s == null ? "" : s).toCharArray()) {
-            switch (c) {
-                case '"' -> b.append("\\\"");
-                case '\\' -> b.append("\\\\");
-                case '\n' -> b.append("\\n");
-                case '\r' -> b.append("\\r");
-                case '\t' -> b.append("\\t");
-                default -> {
-                    if (c < 0x20) {
-                        b.append(String.format("\\u%04x", (int) c));
-                    } else {
-                        b.append(c);
-                    }
-                }
-            }
-        }
-        return b.toString();
-    }
-
     /**
-     * Liest einen Export und prüft ihn wie das Formular: Pflichtfelder, Ländercode, IBAN-Prüfziffer.
+     * Prüft importierte Empfängerdaten wie das Formular: Pflichtfelder, Ländercode, IBAN-Prüfziffer.
      *
      * @throws IllegalArgumentException mit allen Gründen, lesbar für die Meldung
      */
-    public static Empfaenger ausJson(String json) {
-        Object o;
-        try {
-            o = Json.parse(new StringReader(json));
-        } catch (Exception ex) {
-            throw new IllegalArgumentException("Die Datei ist kein gültiges JSON (" + ex.getMessage() + ").");
-        }
-        if (!(o instanceof Map<?, ?> m) || !FORMAT.equals(m.get("format")) || !(m.get("empfaenger") instanceof Map<?, ?> e)) {
-            throw new IllegalArgumentException("Die Datei ist kein Export von QR-Zahlteil.");
-        }
+    static Empfaenger ausMap(Map<?, ?> e) {
         Function<String, String> f = k -> e.get(k) instanceof String v ? v.strip() : "";
         String iban = f.apply("iban").replace(" ", "").toUpperCase();
         String land = f.apply("land").isEmpty() ? "CH" : f.apply("land").toUpperCase();

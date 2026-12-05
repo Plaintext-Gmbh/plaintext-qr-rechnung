@@ -56,6 +56,7 @@ import java.awt.font.TextAttribute;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -109,6 +110,11 @@ public final class Start {
     final JButton erzeugen = new JButton("PDF mit Zahlteil erzeugen");
     final JLabel meldung = new JLabel(" ");
     private final JButton ordnerOeffnen = new JButton("Ordner öffnen");
+    final JButton korrekturenEinfuellen = new JButton("Gemerkte Korrekturen einfüllen");
+    private Korrekturen korrekturen = new Korrekturen();
+    /** Schlüssel der geladenen Rechnung und die Werte der festen Felder direkt nach der Erkennung. */
+    private String korrekturSchluessel;
+    private Map<String, String> erkannt = Map.of();
     /** Feldschlüssel der Validierung (SwissQRBill) → Eingabefeld, damit Fehler am Feld stehen. */
     private final Map<String, JComponent> feldZu = Map.ofEntries(
             Map.entry("account", iban), Map.entry("amount", betrag), Map.entry("currency", waehrung),
@@ -258,6 +264,10 @@ public final class Start {
         erzeugen.setEnabled(false);
         erzeugen.addActionListener(ev -> erzeugen());
         erzeugen.putClientProperty("JButton.buttonType", "default");
+        korrekturenEinfuellen.setVisible(false);
+        korrekturenEinfuellen.addActionListener(ev -> korrekturenAnwenden());
+        korrekturenEinfuellen.setToolTipText("Für diese Rechnung (gleiche IBAN und gleicher Zahlungspflichtiger) "
+                + "sind Korrekturen aus früheren Rechnungen gespeichert.");
         ordnerOeffnen.setVisible(false);
         ordnerOeffnen.addActionListener(ev -> {
             try {
@@ -268,6 +278,7 @@ public final class Start {
         });
         JPanel knoepfe = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         knoepfe.setOpaque(false);
+        knoepfe.add(korrekturenEinfuellen);
         knoepfe.add(ordnerOeffnen);
         knoepfe.add(erzeugen);
         JPanel unten = new JPanel(new BorderLayout(16, 0));
@@ -299,6 +310,57 @@ public final class Start {
         } catch (Exception ex) {
             fehler("Die gespeicherten Empfängerdaten liessen sich nicht lesen: " + ex.getMessage());
         }
+        try {
+            korrekturen = Korrekturen.laden();
+        } catch (Exception ex) {
+            fehler("Die gemerkten Korrekturen liessen sich nicht lesen: " + ex.getMessage());
+        }
+    }
+
+    /** Werte der Felder, die als Korrektur gemerkt werden (Schlüssel wie {@link Korrekturen#FELDER}). */
+    Map<String, String> festeFelder() {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("zahler.name", zName.getText().strip());
+        m.put("zahler.strasse", zStrasse.getText().strip());
+        m.put("zahler.hausnummer", zHausnummer.getText().strip());
+        m.put("zahler.plz", zPlz.getText().strip());
+        m.put("zahler.ort", zOrt.getText().strip());
+        m.put("zahler.land", zLand.getText().strip());
+        m.put("waehrung", String.valueOf(waehrung.getSelectedItem()));
+        m.put("referenzart", String.valueOf(referenzTyp.getSelectedItem()));
+        m.put("rechnungsinfo", rechnungsInfo.getText().strip());
+        m.put("sprache", String.valueOf(sprache.getSelectedItem()));
+        return m;
+    }
+
+    private void korrekturenAnwenden() {
+        Map<String, String> k = korrekturen.fuer(korrekturSchluessel);
+        Map<String, JTextField> texte = Map.of("zahler.name", zName, "zahler.strasse", zStrasse,
+                "zahler.hausnummer", zHausnummer, "zahler.plz", zPlz, "zahler.ort", zOrt, "zahler.land", zLand,
+                "rechnungsinfo", rechnungsInfo);
+        k.forEach((feld, wert) -> {
+            if (texte.containsKey(feld)) {
+                texte.get(feld).setText(wert);
+            }
+        });
+        if (k.containsKey("waehrung")) {
+            waehrung.setSelectedItem(k.get("waehrung"));
+        }
+        if (k.containsKey("referenzart")) {
+            referenzTyp.setSelectedItem(k.get("referenzart"));
+        }
+        if (k.containsKey("sprache")) {
+            for (Language l : Language.values()) {
+                if (l.name().equals(k.get("sprache"))) {
+                    sprache.setSelectedItem(l);
+                }
+            }
+        }
+        erfolg(k.size() + " gemerkte Korrektur(en) eingefüllt – bitte prüfen.");
+    }
+
+    private void korrekturKnopfAktualisieren() {
+        korrekturenEinfuellen.setVisible(!korrekturen.fuer(korrekturSchluessel).isEmpty());
     }
 
     private void empfaengerSetzen(Empfaenger e) {
@@ -362,7 +424,7 @@ public final class Start {
         return leiste;
     }
 
-    /** Schreibt die gespeicherten Eingaben (Zahlungsempfänger) in eine JSON-Datei, z.B. für einen zweiten Rechner. */
+    /** Schreibt die gespeicherten Eingaben (Zahlungsempfänger, gemerkte Korrekturen) in eine JSON-Datei, z.B. für einen zweiten Rechner. */
     private void exportieren() {
         JFileChooser w = new JFileChooser();
         w.setSelectedFile(new File("qr-zahlteil-daten.json"));
@@ -375,7 +437,7 @@ public final class Start {
             return;
         }
         try {
-            Files.writeString(ziel, Empfaenger.laden().alsJson());
+            Files.writeString(ziel, new Daten(Empfaenger.laden(), korrekturen).alsJson());
             erfolg("Exportiert: " + ziel);
         } catch (Exception ex) {
             fehler("Der Export liess sich nicht schreiben: " + ex.getMessage());
@@ -390,16 +452,21 @@ public final class Start {
             return;
         }
         try {
-            Empfaenger neu = Empfaenger.ausJson(Files.readString(w.getSelectedFile().toPath()));
+            Daten d = Daten.ausJson(Files.readString(w.getSelectedFile().toPath()));
+            Empfaenger neu = d.empfaenger();
             String text = "Die gespeicherten Daten werden ersetzt durch:\n\n" + neu.name() + "\n" + neu.strasse() + " "
                     + neu.hausnummer() + "\n" + neu.plz() + " " + neu.ort() + " (" + neu.land() + ")\n"
-                    + Payments.formatIBAN(neu.iban()) + "\n\nÜberschreiben?";
+                    + Payments.formatIBAN(neu.iban()) + "\n\nund " + d.korrekturen().anzahl()
+                    + " Rechnung(en) mit gemerkten Korrekturen.\n\nÜberschreiben?";
             if (JOptionPane.showConfirmDialog(fenster, text, "Daten importieren", JOptionPane.YES_NO_OPTION)
                     != JOptionPane.YES_OPTION) {
                 return;
             }
             neu.speichern();
+            d.korrekturen().speichern();
             empfaengerSetzen(neu);
+            korrekturen = d.korrekturen();
+            korrekturKnopfAktualisieren();
             erfolg("Importiert: " + w.getSelectedFile().getName());
         } catch (IllegalArgumentException ex) {
             fehler(ex.getMessage());
@@ -502,7 +569,8 @@ public final class Start {
                 originalPdf = pdf;
                 try {
                     uebernehmen(get());
-                    meldung.setText(" ");
+                    meldung.setText(korrekturenEinfuellen.isVisible()
+                            ? "Für diese Rechnung sind Korrekturen gemerkt: «Gemerkte Korrekturen einfüllen»." : " ");
                 } catch (Exception ex) {
                     Throwable grund = ex.getCause() != null ? ex.getCause() : ex;
                     leeren();
@@ -528,6 +596,9 @@ public final class Start {
         zLand.setText("CH");
         referenzTyp.setSelectedIndex(0);
         rechnungsNummer = null;
+        korrekturSchluessel = null;
+        erkannt = Map.of();
+        korrekturKnopfAktualisieren();
     }
 
     private void uebernehmen(RechnungsLeser.Angaben a) {
@@ -563,6 +634,9 @@ public final class Start {
         if (iban.getText().isBlank() && a.iban() != null) {
             iban.setText(a.iban());
         }
+        korrekturSchluessel = Korrekturen.schluessel(a.iban(), a.zahler() == null ? null : a.zahler().name());
+        erkannt = festeFelder();
+        korrekturKnopfAktualisieren();
     }
 
     /** Baut die QR-Rechnung aus dem Formular. Leere Felder werden {@code null}, wie die Bibliothek es erwartet. */
@@ -612,6 +686,7 @@ public final class Start {
             Files.write(ergebnis, neu);
             erfolg("Gespeichert: " + ergebnis.getFileName());
             ordnerOeffnen.setVisible(true);
+            korrekturenMerken();
         } catch (Zahlteil.Ungueltig ex) {
             StringBuilder text = new StringBuilder("Bitte korrigieren:");
             ex.felder().forEach((feld, grund) -> {
@@ -628,6 +703,17 @@ public final class Start {
             fehler("Der Betrag ist keine Zahl. Beispiel: 5'091.50");
         } catch (Exception ex) {
             fehler("Das PDF liess sich nicht erzeugen: " + ex.getMessage());
+        }
+    }
+
+    /** Merkt, was der Benutzer gegenüber der Erkennung geändert hat; ein Fehler hier lässt das PDF gelten. */
+    private void korrekturenMerken() {
+        try {
+            korrekturen.merken(korrekturSchluessel, erkannt, festeFelder());
+            korrekturen.speichern();
+            korrekturKnopfAktualisieren();
+        } catch (Exception ex) {
+            fehler("PDF gespeichert, aber die Korrekturen liessen sich nicht merken: " + ex.getMessage());
         }
     }
 
