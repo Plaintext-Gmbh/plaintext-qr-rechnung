@@ -36,6 +36,7 @@ class StartTest {
 
         AtomicReference<Start> s = new AtomicReference<>();
         SwingUtilities.invokeAndWait(() -> {
+            Start.aussehen();
             s.set(new Start());
             s.get().zeigen();
             s.get().laden(rg);

@@ -6,6 +6,8 @@ Desktop app for Windows, macOS and Linux that appends the **Swiss QR-bill paymen
 standard) to an invoice. Drop in a PDF – with a text layer or scanned – or a scanned image, check the
 pre-filled form, and you get a new PDF with the payment part as its **last page**.
 
+![QR-Zahlteil window](docs/screenshot.png)
+
 - **Fully local:** no network access, no upload, no telemetry. Invoices contain third-party data; they never
   leave your computer.
 - **No installation, no separate Java:** unpack and start. The folder can be copied to another computer or a
@@ -52,6 +54,10 @@ All versions and checksums (`SHA256SUMS.txt`): [Releases](https://github.com/Pla
 the invoice already contains a valid one); with a normal IBAN there is no reference, or choose *SCOR* for a
 creditor reference (ISO 11649).
 
+**Moving to another computer:** menu *Datei → Daten exportieren …* writes the remembered entries (payee and
+account) to a readable JSON file; *Datei → Daten importieren …* loads them again. The import checks required
+fields and the IBAN check digit and asks before it replaces anything.
+
 **Limits:** password-protected PDFs (open password) cannot be processed. The user interface is in German; the
 payment part itself can be printed in German, French, Italian or English.
 
@@ -68,6 +74,13 @@ payment part itself can be printed in German, French, Italian or English.
   positive check that reads the printed QR code back with ZXing, as a banking app would.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## Disclaimer and feedback
+
+QR-Zahlteil is provided free of charge **"as is"**, without any warranty. Any liability for damage arising from
+its use is excluded to the extent permitted by law. It is maintained on a best-effort basis. Feedback, feature
+requests and security findings: [hello@plaintext.ch](mailto:hello@plaintext.ch) (security: see
+[SECURITY.md](SECURITY.md)).
 
 ## License
 

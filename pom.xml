@@ -6,7 +6,7 @@
 
     <groupId>ch.plaintext</groupId>
     <artifactId>qr-zahlteil</artifactId>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
     <name>QR-Zahlteil</name>
     <description>Appends the Swiss QR-bill payment part to an invoice PDF or scan. Runs fully offline.</description>
     <url>https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil</url>
@@ -35,6 +35,17 @@
             <groupId>net.codecrete.qrbill</groupId>
             <artifactId>qrbill-generator</artifactId>
             <version>${qrbill.version}</version>
+        </dependency>
+        <!-- Modernes Aussehen in Plaintext-Farben auf allen Plattformen, Schrift Inter wie plaintext.ch -->
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.8</version>
+        </dependency>
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf-fonts-inter</artifactId>
+            <version>4.1</version>
         </dependency>
         <dependency>
             <groupId>org.apache.pdfbox</groupId>

@@ -6,6 +6,8 @@ Desktop-Programm für Windows, macOS und Linux, das einer Rechnung den **Zahltei
 (SIX-Standard) anhängt. PDF hineinziehen – mit Textebene oder gescannt – oder ein gescanntes Bild, das
 vorausgefüllte Formular prüfen, und es entsteht ein neues PDF mit dem Zahlteil als **letzter Seite**.
 
+![Fenster von QR-Zahlteil](docs/screenshot.png)
+
 - **Vollständig lokal:** kein Netzzugriff, kein Upload, keine Telemetrie. Rechnungen enthalten Daten Dritter;
   sie verlassen den Computer nie.
 - **Ohne Installation, ohne separates Java:** entpacken und starten. Den Ordner kann man auf einen anderen
@@ -53,12 +55,23 @@ Alle Versionen und Prüfsummen (`SHA256SUMS.txt`): [Releases](https://github.com
 eine ein oder die Rechnung enthält schon eine gültige); mit einer normalen IBAN gibt es keine Referenz, oder
 *SCOR* wählen für eine Creditor Reference (ISO 11649).
 
+**Auf einen anderen Computer mitnehmen:** Menü *Datei → Daten exportieren …* schreibt die gemerkten Angaben
+(Zahlungsempfänger und Konto) in eine lesbare JSON-Datei; *Datei → Daten importieren …* lädt sie wieder. Der
+Import prüft Pflichtfelder und die IBAN-Prüfziffer und fragt nach, bevor er etwas ersetzt.
+
 **Grenzen:** PDFs mit Öffnungspasswort lassen sich nicht verarbeiten. Die Oberfläche ist deutsch; den Zahlteil
 selbst druckt das Programm auf Deutsch, Französisch, Italienisch oder Englisch.
 
 ## Entwicklung
 
 Siehe den Abschnitt *Development* im [englischen README](README.md#development).
+
+## Haftungsausschluss und Rückmeldungen
+
+QR-Zahlteil wird kostenlos und **«as is»** bereitgestellt, ohne jede Gewähr. Jegliche Haftung für Schäden aus der
+Benutzung ist ausgeschlossen, soweit gesetzlich zulässig. Gepflegt wird es nach best effort. Rückmeldungen,
+Feature-Wünsche und Sicherheitsbefunde: [hello@plaintext.ch](mailto:hello@plaintext.ch) (Sicherheit: siehe
+[SECURITY.md](SECURITY.md)).
 
 ## Lizenz
 

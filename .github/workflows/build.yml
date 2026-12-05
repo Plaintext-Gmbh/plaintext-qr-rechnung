@@ -50,7 +50,9 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
           mkdir -p target/app
           cp target/lib/*.jar target/qr-zahlteil.jar target/app/
+          case "$RUNNER_OS" in Windows) icon=ico ;; macOS) icon=icns ;; *) icon=png ;; esac
           jpackage --type app-image --name QR-Zahlteil --app-version "$version" --vendor "Plaintext GmbH" \
+            --icon "src/packaging/QR-Zahlteil.$icon" \
             --input target/app --main-jar qr-zahlteil.jar --main-class ch.plaintext.qrzahlteil.Start \
             --add-modules java.base,java.desktop,java.logging,jdk.unsupported \
             --java-options "--enable-native-access=ALL-UNNAMED" \
