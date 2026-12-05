@@ -4,41 +4,56 @@
 
 package ch.plaintext.qrzahlteil;
 
+import com.formdev.flatlaf.FlatLaf;
+import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.fonts.inter.FlatInterFont;
+import com.formdev.flatlaf.ui.FlatLineBorder;
 import net.codecrete.qrbill.generator.Address;
 import net.codecrete.qrbill.generator.Bill;
 import net.codecrete.qrbill.generator.Language;
+import net.codecrete.qrbill.generator.Payments;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.TransferHandler;
 import javax.swing.UIManager;
-import javax.swing.border.Border;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.Insets;
+import java.awt.Toolkit;
 import java.awt.datatransfer.DataFlavor;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowEvent;
+import java.awt.font.TextAttribute;
 import java.io.File;
-import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -51,11 +66,22 @@ import java.util.Map;
  */
 public final class Start {
 
-    private static final Color FEHLER = new Color(170, 0, 0);
+    private static final Color FEHLER = new Color(0xC0, 0x1C, 0x28);
+    private static final Color ERFOLG = new Color(0x0B, 0x7A, 0x3E);
+    /** Grautöne der Website (src/styles/global.css, «ink»). */
+    private static final Color INK_50 = new Color(0xF7F7FA);
+    private static final Color INK_100 = new Color(0xECECF3);
+    private static final Color INK_200 = new Color(0xDCDDE8);
+    private static final Color INK_300 = new Color(0xB6B7C4);
+    private static final Color INK_500 = new Color(0x6B6C80);
+    private static final Color INK_700 = new Color(0x2A2B3A);
+    private static final Color INK_900 = new Color(0x0A0A14);
+    static final String KONTAKT = "hello@plaintext.ch";
 
     final JFrame fenster = new JFrame("QR-Zahlteil");
     private final JLabel ablage = new JLabel(
-            "<html><center><b>Rechnung hierher ziehen</b> (PDF oder Scan als Bild)<br>oder hier klicken</center></html>",
+            "<html><b style='font-size:1.15em'>Rechnung hierher ziehen</b><br>"
+                    + "<span style='color:#6b6c80'>PDF oder Scan (JPG, PNG, TIFF) – oder klicken zum Auswählen</span></html>",
             SwingConstants.CENTER);
     private final JLabel datei = new JLabel(" ");
     final JComboBox<String> betrag = new JComboBox<>();
@@ -94,7 +120,6 @@ public final class Start {
             Map.entry("debtor.town", zOrt), Map.entry("debtor.countryCode", zLand),
             Map.entry("reference", referenz), Map.entry("referenceType", referenzTyp),
             Map.entry("unstructuredMessage", mitteilung), Map.entry("billInformation", rechnungsInfo));
-    private final Border normalRand = new JTextField().getBorder();
 
     private Path original;
     private byte[] originalPdf;
@@ -107,12 +132,10 @@ public final class Start {
         if (args.length > 0 && args[0].equals("--selbsttest")) {
             System.exit(Selbsttest.ausfuehren());
         }
+        System.setProperty("apple.laf.useScreenMenuBar", "true"); // macOS: Menü oben in der Systemleiste
+        System.setProperty("apple.awt.application.name", "QR-Zahlteil");
         SwingUtilities.invokeLater(() -> {
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (Exception ignoriert) {
-                // Standard-Aussehen genügt
-            }
+            aussehen();
             Start s = new Start();
             s.zeigen();
             if (args.length > 0) {
@@ -121,27 +144,38 @@ public final class Start {
         });
     }
 
-    void zeigen() {
-        try {
-            Empfaenger e = Empfaenger.laden();
-            iban.setText(e.iban());
-            name.setText(e.name());
-            strasse.setText(e.strasse());
-            hausnummer.setText(e.hausnummer());
-            plz.setText(e.plz());
-            ort.setText(e.ort());
-            land.setText(e.land());
-        } catch (Exception ex) {
-            fehler("Die gespeicherten Empfängerdaten liessen sich nicht lesen: " + ex.getMessage());
-        }
+    /** Plaintext-Brand: FlatLaf hell, Akzent im Blau des Signets, Schrift Inter (wie plaintext.ch), runde Ecken. */
+    static void aussehen() {
+        FlatInterFont.install();
+        FlatLightLaf.setPreferredFontFamily(FlatInterFont.FAMILY);
+        FlatLaf.registerCustomDefaultsSource("ch.plaintext.qrzahlteil"); // FlatLightLaf.properties
+        FlatLightLaf.setup();
+    }
 
-        ablage.setPreferredSize(new Dimension(560, 90));
-        ablage.setBorder(BorderFactory.createDashedBorder(Color.GRAY, 2, 6, 4, true));
+    void zeigen() {
+        empfaengerAnzeigen();
+
+        ablage.setPreferredSize(new Dimension(0, 104));
+        ablage.setOpaque(true);
+        ablage.setBackground(Color.WHITE);
+        ablageRand(INK_300);
+        ablage.setIcon(new Signet(30));
+        ablage.setIconTextGap(14);
         ablage.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         ablage.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent ev) {
                 waehlen();
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent ev) {
+                ablageRand(Signet.BLAU);
+            }
+
+            @Override
+            public void mouseExited(MouseEvent ev) {
+                ablageRand(INK_300);
             }
         });
         TransferHandler ziehen = new TransferHandler() {
@@ -169,34 +203,61 @@ public final class Start {
 
         betrag.setEditable(true);
         betrag.setPrototypeDisplayValue("999'999.99   (Total Rechnung …)");
-        JPanel f = new JPanel(new GridBagLayout());
-        f.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
+        betragHerkunft.setFont(betragHerkunft.getFont().deriveFont(Font.ITALIC, betragHerkunft.getFont().getSize2D() - 1));
+        betragHerkunft.setForeground(INK_500);
+
+        JPanel zahlung = karte("Zahlung");
         int y = 0;
-        y = zeile(f, y, "Datei", datei);
-        y = kopf(f, y, "Zahlung");
-        y = zeile(f, y, "Betrag / Währung", paar(betrag, waehrung));
-        betragHerkunft.setFont(betragHerkunft.getFont().deriveFont(Font.ITALIC, 11f));
-        y = zeile(f, y, "", betragHerkunft);
-        y = kopf(f, y, "Zahlungsempfänger (wird gemerkt)");
-        y = zeile(f, y, "Konto (IBAN / QR-IBAN)", iban);
-        y = zeile(f, y, "Name", name);
-        y = zeile(f, y, "Strasse / Nr.", paar(strasse, hausnummer));
-        y = zeile(f, y, "PLZ / Ort", paar(plz, ort));
-        y = zeile(f, y, "Land", land);
-        y = kopf(f, y, "Zahlungspflichtiger (leer = von Hand auszufüllen)");
-        y = zeile(f, y, "Name", zName);
-        y = zeile(f, y, "Strasse / Nr.", paar(zStrasse, zHausnummer));
-        y = zeile(f, y, "PLZ / Ort", paar(zPlz, zOrt));
-        y = zeile(f, y, "Land", zLand);
-        y = kopf(f, y, "Referenz und Zusätzliche Informationen");
-        y = zeile(f, y, "Referenzart", referenzTyp);
-        y = zeile(f, y, "Referenz (leer = neu)", referenz);
-        y = zeile(f, y, "Mitteilung", mitteilung);
-        y = zeile(f, y, "Rechnungsinformationen", rechnungsInfo);
-        y = zeile(f, y, "Sprache des Zahlteils", sprache);
+        y = zeile(zahlung, y, "Betrag / Währung", paar(betrag, waehrung));
+        zeile(zahlung, y, "", betragHerkunft);
+        JPanel referenzKarte = karte("Referenz und Mitteilung");
+        y = 0;
+        y = zeile(referenzKarte, y, "Referenzart", referenzTyp);
+        y = zeile(referenzKarte, y, "Referenz", referenz);
+        y = zeile(referenzKarte, y, "Mitteilung", mitteilung);
+        y = zeile(referenzKarte, y, "Rechnungsinfo", rechnungsInfo);
+        zeile(referenzKarte, y, "Sprache Zahlteil", sprache);
+        referenz.putClientProperty("JTextField.placeholderText", "leer = automatisch");
+        JPanel empfaenger = karte("Zahlungsempfänger · wird gemerkt");
+        y = 0;
+        y = zeile(empfaenger, y, "Konto", iban);
+        y = zeile(empfaenger, y, "Name", name);
+        y = zeile(empfaenger, y, "Strasse / Nr.", paar(strasse, hausnummer));
+        y = zeile(empfaenger, y, "PLZ / Ort", paar(plz, ort));
+        zeile(empfaenger, y, "Land", land);
+        iban.putClientProperty("JTextField.placeholderText", "IBAN oder QR-IBAN");
+        JPanel zahler = karte("Zahlungspflichtiger");
+        y = 0;
+        y = zeile(zahler, y, "Name", zName);
+        y = zeile(zahler, y, "Strasse / Nr.", paar(zStrasse, zHausnummer));
+        y = zeile(zahler, y, "PLZ / Ort", paar(zPlz, zOrt));
+        zeile(zahler, y, "Land", zLand);
+        zName.putClientProperty("JTextField.placeholderText", "leer = von Hand auszufüllen");
+
+        JPanel raster = new JPanel(new GridLayout(2, 2, 16, 16));
+        raster.setOpaque(false);
+        raster.add(zahlung);
+        raster.add(referenzKarte);
+        raster.add(empfaenger);
+        raster.add(zahler);
+
+        JPanel koerper = new JPanel(new BorderLayout(0, 16));
+        koerper.setBackground(INK_50);
+        koerper.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        JPanel oben = new JPanel(new BorderLayout(0, 6));
+        oben.setOpaque(false);
+        oben.add(ablage, BorderLayout.CENTER);
+        datei.setForeground(INK_500);
+        oben.add(datei, BorderLayout.SOUTH);
+        koerper.add(oben, BorderLayout.NORTH);
+        koerper.add(raster, BorderLayout.CENTER);
+        JScrollPane rollen = new JScrollPane(koerper);
+        rollen.setBorder(null);
+        rollen.getVerticalScrollBar().setUnitIncrement(16);
 
         erzeugen.setEnabled(false);
         erzeugen.addActionListener(ev -> erzeugen());
+        erzeugen.putClientProperty("JButton.buttonType", "default");
         ordnerOeffnen.setVisible(false);
         ordnerOeffnen.addActionListener(ev -> {
             try {
@@ -205,57 +266,204 @@ public final class Start {
                 fehler("Der Ordner liess sich nicht öffnen: " + ergebnis.getParent());
             }
         });
-        JPanel unten = new JPanel(new BorderLayout(8, 4));
-        JPanel knoepfe = new JPanel();
-        knoepfe.add(erzeugen);
+        JPanel knoepfe = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        knoepfe.setOpaque(false);
         knoepfe.add(ordnerOeffnen);
-        unten.add(knoepfe, BorderLayout.NORTH);
-        unten.add(meldung, BorderLayout.SOUTH);
+        knoepfe.add(erzeugen);
+        JPanel unten = new JPanel(new BorderLayout(16, 0));
+        unten.setBackground(Color.WHITE);
+        unten.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, INK_100),
+                BorderFactory.createEmptyBorder(12, 24, 12, 24)));
+        unten.add(meldung, BorderLayout.CENTER);
+        unten.add(knoepfe, BorderLayout.EAST);
 
-        JPanel inhalt = new JPanel(new BorderLayout(8, 8));
-        inhalt.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        inhalt.add(ablage, BorderLayout.NORTH);
-        JScrollPane rollen = new JScrollPane(f);
-        rollen.setBorder(null);
-        rollen.getVerticalScrollBar().setUnitIncrement(16);
+        JPanel inhalt = new JPanel(new BorderLayout());
+        inhalt.add(kopf(), BorderLayout.NORTH);
         inhalt.add(rollen, BorderLayout.CENTER);
         inhalt.add(unten, BorderLayout.SOUTH);
         inhalt.setTransferHandler(ziehen);
         fenster.setContentPane(inhalt);
+        fenster.setJMenuBar(menue());
+        fenster.setIconImages(Signet.fensterSymbole());
+        fenster.getRootPane().setDefaultButton(erzeugen);
         fenster.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         fenster.pack();
+        fenster.setMinimumSize(new Dimension(760, 560));
         fenster.setLocationRelativeTo(null);
         fenster.setVisible(true);
     }
 
+    private void empfaengerAnzeigen() {
+        try {
+            empfaengerSetzen(Empfaenger.laden());
+        } catch (Exception ex) {
+            fehler("Die gespeicherten Empfängerdaten liessen sich nicht lesen: " + ex.getMessage());
+        }
+    }
+
+    private void empfaengerSetzen(Empfaenger e) {
+        iban.setText(e.iban());
+        name.setText(e.name());
+        strasse.setText(e.strasse());
+        hausnummer.setText(e.hausnummer());
+        plz.setText(e.plz());
+        ort.setText(e.ort());
+        land.setText(e.land());
+    }
+
+    private void ablageRand(Color farbe) {
+        ablage.setBorder(BorderFactory.createDashedBorder(farbe, 2, 6, 4, true));
+    }
+
+    /** Kopfzeile wie die Navigation von plaintext.ch: Signet, Name, feine Linie. */
+    private static JPanel kopf() {
+        JLabel titel = new JLabel("QR-Zahlteil", new Signet(26), SwingConstants.LEFT);
+        titel.setIconTextGap(10);
+        titel.setFont(titel.getFont().deriveFont(Font.BOLD, titel.getFont().getSize2D() + 5));
+        titel.setForeground(INK_900);
+        JLabel von = new JLabel("plaintext");
+        von.setFont(von.getFont().deriveFont(Font.BOLD));
+        von.setForeground(INK_500);
+        JPanel k = new JPanel(new BorderLayout());
+        k.setBackground(Color.WHITE);
+        k.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, INK_100),
+                BorderFactory.createEmptyBorder(14, 24, 14, 24)));
+        k.add(titel, BorderLayout.WEST);
+        k.add(von, BorderLayout.EAST);
+        return k;
+    }
+
+    private JMenuBar menue() {
+        int strg = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+        JMenu datei = new JMenu("Datei");
+        JMenuItem oeffnen = new JMenuItem("Rechnung öffnen …");
+        oeffnen.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, strg));
+        oeffnen.addActionListener(ev -> waehlen());
+        JMenuItem exportieren = new JMenuItem("Daten exportieren …");
+        exportieren.addActionListener(ev -> exportieren());
+        JMenuItem importieren = new JMenuItem("Daten importieren …");
+        importieren.addActionListener(ev -> importieren());
+        JMenuItem beenden = new JMenuItem("Beenden");
+        beenden.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, strg));
+        beenden.addActionListener(ev -> fenster.dispatchEvent(new WindowEvent(fenster, WindowEvent.WINDOW_CLOSING)));
+        datei.add(oeffnen);
+        datei.addSeparator();
+        datei.add(exportieren);
+        datei.add(importieren);
+        datei.addSeparator();
+        datei.add(beenden);
+        JMenu hilfe = new JMenu("Hilfe");
+        JMenuItem ueber = new JMenuItem("Über QR-Zahlteil");
+        ueber.addActionListener(ev -> ueber());
+        hilfe.add(ueber);
+        JMenuBar leiste = new JMenuBar();
+        leiste.add(datei);
+        leiste.add(hilfe);
+        return leiste;
+    }
+
+    /** Schreibt die gespeicherten Eingaben (Zahlungsempfänger) in eine JSON-Datei, z.B. für einen zweiten Rechner. */
+    private void exportieren() {
+        JFileChooser w = new JFileChooser();
+        w.setSelectedFile(new File("qr-zahlteil-daten.json"));
+        if (w.showSaveDialog(fenster) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        Path ziel = w.getSelectedFile().toPath();
+        if (Files.exists(ziel) && JOptionPane.showConfirmDialog(fenster, ziel.getFileName() + " gibt es schon. Überschreiben?",
+                "Daten exportieren", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            Files.writeString(ziel, Empfaenger.laden().alsJson());
+            erfolg("Exportiert: " + ziel);
+        } catch (Exception ex) {
+            fehler("Der Export liess sich nicht schreiben: " + ex.getMessage());
+        }
+    }
+
+    /** Liest einen Export, prüft ihn und ersetzt nach Rückfrage die gespeicherten Eingaben. */
+    private void importieren() {
+        JFileChooser w = new JFileChooser();
+        w.setFileFilter(new FileNameExtensionFilter("QR-Zahlteil-Daten (JSON)", "json"));
+        if (w.showOpenDialog(fenster) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        try {
+            Empfaenger neu = Empfaenger.ausJson(Files.readString(w.getSelectedFile().toPath()));
+            String text = "Die gespeicherten Daten werden ersetzt durch:\n\n" + neu.name() + "\n" + neu.strasse() + " "
+                    + neu.hausnummer() + "\n" + neu.plz() + " " + neu.ort() + " (" + neu.land() + ")\n"
+                    + Payments.formatIBAN(neu.iban()) + "\n\nÜberschreiben?";
+            if (JOptionPane.showConfirmDialog(fenster, text, "Daten importieren", JOptionPane.YES_NO_OPTION)
+                    != JOptionPane.YES_OPTION) {
+                return;
+            }
+            neu.speichern();
+            empfaengerSetzen(neu);
+            erfolg("Importiert: " + w.getSelectedFile().getName());
+        } catch (IllegalArgumentException ex) {
+            fehler(ex.getMessage());
+        } catch (Exception ex) {
+            fehler("Der Import liess sich nicht lesen: " + ex.getMessage());
+        }
+    }
+
+    private void ueber() {
+        String version = Start.class.getPackage().getImplementationVersion();
+        JOptionPane.showMessageDialog(fenster, """
+                QR-Zahlteil %s
+                © Plaintext GmbH · Mozilla Public License 2.0
+                https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil
+
+                Läuft komplett lokal: kein Netz, keine Telemetrie.
+                Bereitstellung «as is», ohne Gewähr; gepflegt nach best effort.
+                Rückmeldungen und Sicherheitsbefunde: %s""".formatted(version == null ? "(Entwicklung)" : version, KONTAKT),
+                "Über QR-Zahlteil", JOptionPane.INFORMATION_MESSAGE, new Signet(56));
+    }
+
     private static JPanel paar(JComponent a, JComponent b) {
         JPanel p = new JPanel(new BorderLayout(6, 0));
+        p.setOpaque(false);
         p.add(a, BorderLayout.CENTER);
         p.add(b, BorderLayout.EAST);
         return p;
     }
 
-    private static int kopf(JPanel p, int y, String text) {
-        JLabel k = new JLabel(text);
-        k.setFont(k.getFont().deriveFont(Font.BOLD));
+    /** Weisse Karte mit Titel in der Art der Randbeschriftung von plaintext.ch (klein, gesperrt, grau). */
+    private static JPanel karte(String titel) {
+        JPanel p = new JPanel(new GridBagLayout());
+        p.setBackground(Color.WHITE);
+        p.setBorder(BorderFactory.createCompoundBorder(new FlatLineBorder(new Insets(0, 0, 0, 0), INK_200, 1, 12),
+                BorderFactory.createEmptyBorder(14, 16, 14, 16)));
+        JLabel k = new JLabel(titel.toUpperCase());
+        k.setFont(k.getFont().deriveFont(Font.BOLD, k.getFont().getSize2D() - 2)
+                .deriveFont(Map.of(TextAttribute.TRACKING, 0.08)));
+        k.setForeground(INK_500);
         GridBagConstraints c = new GridBagConstraints();
-        c.gridy = y;
+        c.gridy = 0;
         c.gridwidth = 2;
         c.anchor = GridBagConstraints.WEST;
-        c.insets = new Insets(10, 4, 2, 4);
+        c.insets = new Insets(0, 0, 8, 0);
         p.add(k, c);
-        return y + 1;
+        // Füller unten, damit die Zeilen oben bleiben, wenn die Nachbarkarte höher ist
+        GridBagConstraints f = new GridBagConstraints();
+        f.gridy = 99;
+        f.weighty = 1;
+        p.add(Box.createGlue(), f);
+        return p;
     }
 
     private static int zeile(JPanel p, int y, String text, JComponent feld) {
         GridBagConstraints c = new GridBagConstraints();
-        c.gridy = y;
-        c.insets = new Insets(2, 4, 2, 4);
+        c.gridy = y + 1;
+        c.insets = new Insets(3, 0, 3, 10);
         c.anchor = GridBagConstraints.WEST;
         JLabel l = new JLabel(text);
+        l.setForeground(INK_700);
         l.setLabelFor(feld);
         p.add(l, c);
         c.gridx = 1;
+        c.insets = new Insets(3, 0, 3, 0);
         c.fill = GridBagConstraints.HORIZONTAL;
         c.weightx = 1;
         p.add(feld, c);
@@ -277,7 +485,7 @@ public final class Start {
         ordnerOeffnen.setVisible(false);
         markierungenLoeschen();
         datei.setText(pfad.getFileName().toString());
-        meldung.setForeground(Color.DARK_GRAY);
+        meldung.setForeground(INK_500);
         meldung.setText("Rechnung wird gelesen … (bei Scans mit Texterkennung, das dauert einige Sekunden)");
         String eigenePlz = plz.getText().strip();
         new SwingWorker<RechnungsLeser.Angaben, Void>() {
@@ -330,7 +538,7 @@ public final class Start {
         }
         if (a.betrag() != null) {
             betrag.setSelectedItem(a.betrag().toPlainString());
-            betragHerkunft.setForeground(Color.DARK_GRAY);
+            betragHerkunft.setForeground(INK_500);
             betragHerkunft.setText("gefunden in: „" + a.betragZeile() + "“" + quelle);
         } else {
             betrag.setSelectedItem("");
@@ -402,22 +610,21 @@ public final class Start {
                     c.getCountryCode(), b.getAccount()).speichern();
             ergebnis = Ausgabe.neben(original);
             Files.write(ergebnis, neu);
-            meldung.setForeground(new Color(0, 110, 50));
-            meldung.setText("Gespeichert: " + ergebnis.getFileName());
+            erfolg("Gespeichert: " + ergebnis.getFileName());
             ordnerOeffnen.setVisible(true);
         } catch (Zahlteil.Ungueltig ex) {
             StringBuilder text = new StringBuilder("Bitte korrigieren:");
             ex.felder().forEach((feld, grund) -> {
                 JComponent k = feldZu.get(feld);
                 if (k != null) {
-                    k.setBorder(BorderFactory.createLineBorder(FEHLER, 2));
+                    k.putClientProperty("JComponent.outline", "error");
                     k.setToolTipText(grund);
                 }
                 text.append(' ').append(feldName(feld)).append(": ").append(grund).append('.');
             });
             fehler(text.toString());
         } catch (IllegalArgumentException ex) {
-            betrag.setBorder(BorderFactory.createLineBorder(FEHLER, 2));
+            betrag.putClientProperty("JComponent.outline", "error");
             fehler("Der Betrag ist keine Zahl. Beispiel: 5'091.50");
         } catch (Exception ex) {
             fehler("Das PDF liess sich nicht erzeugen: " + ex.getMessage());
@@ -451,13 +658,14 @@ public final class Start {
 
     private void markierungenLoeschen() {
         for (JComponent k : feldZu.values()) {
-            if (k instanceof JTextField) {
-                k.setBorder(normalRand);
-            } else {
-                k.setBorder(UIManager.getBorder("ComboBox.border"));
-            }
+            k.putClientProperty("JComponent.outline", null);
             k.setToolTipText(null);
         }
+    }
+
+    private void erfolg(String text) {
+        meldung.setForeground(ERFOLG);
+        meldung.setText(text);
     }
 
     private void fehler(String text) {

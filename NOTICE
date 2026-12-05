@@ -31,3 +31,5 @@ used unmodified:
   * JavaCPP, JavaCPP Presets                 Apache-2.0 or GPL-2.0 with Classpath Exception
   * Tesseract OCR (native, via JavaCPP)      Apache-2.0
   * Leptonica (native, via JavaCPP)          BSD-2-Clause
+  * FlatLaf (com.formdev)                    Apache-2.0
+  * Inter font (via flatlaf-fonts-inter)     SIL Open Font License 1.1
