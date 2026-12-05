@@ -370,7 +370,11 @@ final class SeitenAnsicht: PDFView {
         guard bounds.size != eingepasstFuer, bounds.width > 0, let d = document, let letzte = d.page(at: d.pageCount - 1) else { return }
         eingepasstFuer = bounds.size
         autoScales = false
-        scaleFactor = scaleFactorForSizeToFit
+        // selbst gerechnet: scaleFactorForSizeToFit passt im Fortlaufend-Modus nur die Breite ein
+        let seite = letzte.bounds(for: displayBox)
+        let massstab = min(bounds.width / seite.width, bounds.height / seite.height) * 0.98
+        minScaleFactor = massstab
+        scaleFactor = massstab
         go(to: letzte)
     }
 }
