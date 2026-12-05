@@ -352,23 +352,27 @@ struct ErgebnisAnsicht: View {
 struct PDFVorschau: UIViewRepresentable {
     let url: URL
 
-    func makeUIView(context: Context) -> PDFView {
-        let v = PDFView()
-        v.autoScales = true
+    func makeUIView(context: Context) -> SeitenAnsicht {
+        let v = SeitenAnsicht()
         v.document = PDFDocument(url: url)
-        // Zur letzten Seite (Zahlteil) erst nach dem Layout, sonst bleibt die Ansicht auf Seite 1
-        DispatchQueue.main.async {
-            if let d = v.document, let letzte = d.page(at: d.pageCount - 1) {
-                // ganze Seite zeigen; autoScales passt sonst nur die Breite ein (iPad: Seite abgeschnitten)
-                v.autoScales = false
-                v.scaleFactor = v.scaleFactorForSizeToFit
-                v.go(to: letzte)
-            }
-        }
         return v
     }
 
-    func updateUIView(_ v: PDFView, context: Context) {}
+    func updateUIView(_ v: SeitenAnsicht, context: Context) {}
+}
+
+/// Zeigt die letzte Seite (Zahlteil) ganz; eingepasst wird erst, wenn die Grösse bekannt ist, und neu bei Grössenänderung.
+final class SeitenAnsicht: PDFView {
+    private var eingepasstFuer = CGSize.zero
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.size != eingepasstFuer, bounds.width > 0, let d = document, let letzte = d.page(at: d.pageCount - 1) else { return }
+        eingepasstFuer = bounds.size
+        autoScales = false
+        scaleFactor = scaleFactorForSizeToFit
+        go(to: letzte)
+    }
 }
 
 // MARK: Empfänger, Export/Import
