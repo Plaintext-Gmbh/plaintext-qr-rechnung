@@ -359,8 +359,10 @@ struct PDFVorschau: UIViewRepresentable {
         // Zur letzten Seite (Zahlteil) erst nach dem Layout, sonst bleibt die Ansicht auf Seite 1
         DispatchQueue.main.async {
             if let d = v.document, let letzte = d.page(at: d.pageCount - 1) {
-                v.go(to: letzte)
+                // ganze Seite zeigen; autoScales passt sonst nur die Breite ein (iPad: Seite abgeschnitten)
+                v.autoScales = false
                 v.scaleFactor = v.scaleFactorForSizeToFit
+                v.go(to: letzte)
             }
         }
         return v
