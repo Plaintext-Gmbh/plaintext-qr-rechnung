@@ -1,4 +1,4 @@
-# Slipper
+# Plaintext QR-Bill
 
 **English** · [Deutsch](README.de.md)
 
@@ -6,11 +6,11 @@ Desktop app for Windows, macOS and Linux that appends the **Swiss QR-bill paymen
 standard) to an invoice. Drop in a PDF – with a text layer or scanned – or a scanned image, check the
 pre-filled form, and you get a new PDF with the payment part as its **last page**.
 
-Until version 2.2 the app was called **QR-Zahlteil**. Version 2.3 takes over your saved data from
-`~/.qr-zahlteil` into `~/.slipper` on first start (the old folder is left in place); old download links
-keep working.
+Formerly called **QR-Zahlteil** (up to 2.2) and **Slipper** (2.3). Version 2.4 takes over your saved data from
+`~/.slipper` or `~/.qr-zahlteil` into `~/.plaintext-qr-rechnung` on first start (the old folder is left in place);
+old download links keep working.
 
-![Slipper window](docs/screenshot.png)
+![Plaintext QR-Bill window](docs/screenshot.png)
 
 - **Fully local:** no network access, no upload, no telemetry. Invoices contain third-party data; they never
   leave your computer.
@@ -27,26 +27,26 @@ keep working.
 
 | Platform | File |
 | --- | --- |
-| Windows 10/11 (x64) | [Slipper-windows-x64.zip](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-windows-x64.zip) |
-| macOS (Apple silicon) | [Slipper-macos-arm64.dmg](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-macos-arm64.dmg) |
-| Linux (x64) | [Slipper-linux-x64.tar.gz](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-linux-x64.tar.gz) |
+| Windows 10/11 (x64) | [Plaintext-QR-Rechnung-windows-x64.zip](https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases/latest/download/Plaintext-QR-Rechnung-windows-x64.zip) |
+| macOS (Apple silicon) | [Plaintext-QR-Rechnung-macos-arm64.dmg](https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases/latest/download/Plaintext-QR-Rechnung-macos-arm64.dmg) |
+| Linux (x64) | [Plaintext-QR-Rechnung-linux-x64.tar.gz](https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases/latest/download/Plaintext-QR-Rechnung-linux-x64.tar.gz) |
 
 **iPhone and iPad:** native app in [`ios/`](ios/README.md), same data format; App Store listing in preparation.
 
-All versions and checksums (`SHA256SUMS.txt`): [Releases](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases).
+All versions and checksums (`SHA256SUMS.txt`): [Releases](https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases).
 
 ### Starting it
 
-- **Windows:** unpack the ZIP, double-click `Slipper.exe`. If Windows shows "Windows protected your PC":
+- **Windows:** unpack the ZIP, double-click `Plaintext-QR-Rechnung.exe`. If Windows shows "Windows protected your PC":
   "More info" → "Run anyway" (the app is not code-signed).
-- **macOS:** open the DMG and drag *Slipper* into *Applications*. The first time, right-click the app →
+- **macOS:** open the DMG and drag *Plaintext-QR-Rechnung* into *Applications*. The first time, right-click the app →
   "Open" → "Open" (the app is not notarised by Apple).
-- **Linux:** `tar xzf Slipper-linux-x64.tar.gz`, then start `Slipper/bin/Slipper`.
+- **Linux:** `tar xzf Plaintext-QR-Rechnung-linux-x64.tar.gz`, then start `Plaintext-QR-Rechnung/bin/Plaintext-QR-Rechnung`.
 
 ## How to use it
 
 1. **First start:** enter the payee – who receives the money: account (IBAN or QR-IBAN from your bank), name,
-   street, number, postcode, town, country. It is remembered (`~/.slipper/empfaenger.properties`).
+   street, number, postcode, town, country. It is remembered (`~/.plaintext-qr-rechnung/empfaenger.properties`).
 2. **Drop the invoice** into the window (or click the drop area). Scans take a few seconds for text
    recognition.
 3. **Check the form.** The app shows where it found the amount ("Total", "zu bezahlen", …); the amount
@@ -64,7 +64,7 @@ creditor reference (ISO 11649).
 language of the payment part compared with what was recognised, the app remembers it for that invoice (same
 IBAN on the invoice and same recognised payer). Next time such an invoice is dropped in, the button
 *Gemerkte Korrekturen einfüllen* appears and fills in the same corrections. Amount, reference and message are
-never remembered, as they change with every invoice. Stored in `~/.slipper/korrekturen.json`.
+never remembered, as they change with every invoice. Stored in `~/.plaintext-qr-rechnung/korrekturen.json`.
 
 **Moving to another computer:** menu *Datei → Daten exportieren …* writes the payee, account and remembered
 corrections to a readable JSON file; *Datei → Daten importieren …* loads them again. The import checks required
@@ -89,7 +89,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## Disclaimer and feedback
 
-Slipper is provided free of charge **"as is"**, without any warranty. Any liability for damage arising from
+Plaintext QR-Bill is provided free of charge **"as is"**, without any warranty. Any liability for damage arising from
 its use is excluded to the extent permitted by law. It is maintained on a best-effort basis. Feedback, feature
 requests and security findings: [hello@plaintext.ch](mailto:hello@plaintext.ch) (security: see
 [SECURITY.md](SECURITY.md)).

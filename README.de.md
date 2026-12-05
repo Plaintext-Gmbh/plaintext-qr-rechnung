@@ -1,4 +1,4 @@
-# Slipper
+# Plaintext QR-Rechnung
 
 [English](README.md) · **Deutsch**
 
@@ -6,10 +6,11 @@ Desktop-Programm für Windows, macOS und Linux, das einer Rechnung den **Zahltei
 (SIX-Standard) anhängt. PDF hineinziehen – mit Textebene oder gescannt – oder ein gescanntes Bild, das
 vorausgefüllte Formular prüfen, und es entsteht ein neues PDF mit dem Zahlteil als **letzter Seite**.
 
-Bis Version 2.2 hiess das Programm **QR-Zahlteil**. Version 2.3 übernimmt die gespeicherten Daten beim ersten
-Start aus `~/.qr-zahlteil` nach `~/.slipper` (der alte Ordner bleibt stehen); alte Download-Links laden weiter.
+Früher hiess das Programm **QR-Zahlteil** (bis 2.2) bzw. **Slipper** (2.3). Version 2.4 übernimmt die gespeicherten
+Daten beim ersten Start aus `~/.slipper` oder `~/.qr-zahlteil` nach `~/.plaintext-qr-rechnung` (der alte Ordner bleibt
+stehen); alte Download-Links laden weiter.
 
-![Fenster von Slipper](docs/screenshot.png)
+![Fenster von Plaintext QR-Rechnung](docs/screenshot.png)
 
 - **Vollständig lokal:** kein Netzzugriff, kein Upload, keine Telemetrie. Rechnungen enthalten Daten Dritter;
   sie verlassen den Computer nie.
@@ -26,27 +27,27 @@ Start aus `~/.qr-zahlteil` nach `~/.slipper` (der alte Ordner bleibt stehen); al
 
 | Plattform | Datei |
 | --- | --- |
-| Windows 10/11 (x64) | [Slipper-windows-x64.zip](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-windows-x64.zip) |
-| macOS (Apple Silicon) | [Slipper-macos-arm64.dmg](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-macos-arm64.dmg) |
-| Linux (x64) | [Slipper-linux-x64.tar.gz](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-linux-x64.tar.gz) |
+| Windows 10/11 (x64) | [Plaintext-QR-Rechnung-windows-x64.zip](https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases/latest/download/Plaintext-QR-Rechnung-windows-x64.zip) |
+| macOS (Apple Silicon) | [Plaintext-QR-Rechnung-macos-arm64.dmg](https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases/latest/download/Plaintext-QR-Rechnung-macos-arm64.dmg) |
+| Linux (x64) | [Plaintext-QR-Rechnung-linux-x64.tar.gz](https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases/latest/download/Plaintext-QR-Rechnung-linux-x64.tar.gz) |
 
 **iPhone und iPad:** native App in [`ios/`](ios/README.md), gleiches Datenformat; App-Store-Eintrag in Vorbereitung.
 
-Alle Versionen und Prüfsummen (`SHA256SUMS.txt`): [Releases](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases).
+Alle Versionen und Prüfsummen (`SHA256SUMS.txt`): [Releases](https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases).
 
 ### Starten
 
-- **Windows:** ZIP entpacken, `Slipper.exe` doppelklicken. Meldet Windows «Der Computer wurde durch
+- **Windows:** ZIP entpacken, `Plaintext-QR-Rechnung.exe` doppelklicken. Meldet Windows «Der Computer wurde durch
   Windows geschützt»: «Weitere Informationen» → «Trotzdem ausführen» (das Programm ist nicht signiert).
-- **macOS:** DMG öffnen und *Slipper* in *Programme* ziehen. Beim ersten Mal mit Rechtsklick auf das
+- **macOS:** DMG öffnen und *Plaintext-QR-Rechnung* in *Programme* ziehen. Beim ersten Mal mit Rechtsklick auf das
   Programm → «Öffnen» → «Öffnen» (das Programm ist nicht von Apple beglaubigt).
-- **Linux:** `tar xzf Slipper-linux-x64.tar.gz`, dann `Slipper/bin/Slipper` starten.
+- **Linux:** `tar xzf Plaintext-QR-Rechnung-linux-x64.tar.gz`, dann `Plaintext-QR-Rechnung/bin/Plaintext-QR-Rechnung` starten.
 
 ## So geht's
 
 1. **Beim ersten Start** den Zahlungsempfänger eintragen, also wer das Geld bekommt: Konto (IBAN oder QR-IBAN
    von der Bank), Name, Strasse, Nummer, PLZ, Ort, Land. Die Angaben werden gemerkt
-   (`~/.slipper/empfaenger.properties`).
+   (`~/.plaintext-qr-rechnung/empfaenger.properties`).
 2. **Rechnung ins Fenster ziehen** (oder auf die Ablage klicken). Bei Scans dauert die Texterkennung einige
    Sekunden.
 3. **Formular prüfen.** Das Programm zeigt, wo es den Betrag gefunden hat («Total», «zu bezahlen» …); die
@@ -65,7 +66,7 @@ Referenzart, die Rechnungsinformationen oder die Sprache des Zahlteils, merkt si
 Rechnung (gleiche IBAN auf der Rechnung und gleicher erkannter Zahlungspflichtiger). Kommt wieder eine solche
 Rechnung, erscheint der Knopf *Gemerkte Korrekturen einfüllen* und setzt dieselben Korrekturen ein. Betrag,
 Referenz und Mitteilung werden nie gemerkt, sie ändern sich mit jeder Rechnung. Ablage:
-`~/.slipper/korrekturen.json`.
+`~/.plaintext-qr-rechnung/korrekturen.json`.
 
 **Auf einen anderen Computer mitnehmen:** Menü *Datei → Daten exportieren …* schreibt Zahlungsempfänger, Konto
 und gemerkte Korrekturen in eine lesbare JSON-Datei; *Datei → Daten importieren …* lädt sie wieder. Der Import
@@ -80,7 +81,7 @@ Siehe den Abschnitt *Development* im [englischen README](README.md#development).
 
 ## Haftungsausschluss und Rückmeldungen
 
-Slipper wird kostenlos und **«as is»** bereitgestellt, ohne jede Gewähr. Jegliche Haftung für Schäden aus der
+Plaintext QR-Rechnung wird kostenlos und **«as is»** bereitgestellt, ohne jede Gewähr. Jegliche Haftung für Schäden aus der
 Benutzung ist ausgeschlossen, soweit gesetzlich zulässig. Gepflegt wird es nach best effort. Rückmeldungen,
 Feature-Wünsche und Sicherheitsbefunde: [hello@plaintext.ch](mailto:hello@plaintext.ch) (Sicherheit: siehe
 [SECURITY.md](SECURITY.md)).

@@ -16,7 +16,7 @@ import java.util.Set;
 /**
  * Gemerkte Korrekturen (Entscheid Daniel 05.12.2026, Karte 2717): was der Benutzer gegenüber der Erkennung
  * geändert hat, je «gleicher Rechnung», damit es bei der nächsten Rechnung wieder vorgeschlagen werden kann.
- * Lokal in {@code ~/.slipper/korrekturen.json}.
+ * Lokal in {@code ~/.plaintext-qr-rechnung/korrekturen.json}.
  */
 final class Korrekturen {
 

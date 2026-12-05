@@ -31,7 +31,7 @@ record Daten(Empfaenger empfaenger, Korrekturen korrekturen) {
     static Daten ausJson(String json) {
         if (!(JsonText.lesen(json) instanceof Map<?, ?> m) || !FORMAT.equals(m.get("format"))
                 || !(m.get("empfaenger") instanceof Map<?, ?> e)) {
-            throw new IllegalArgumentException("Die Datei ist kein Export von Slipper (bzw. QR-Zahlteil).");
+            throw new IllegalArgumentException("Die Datei ist kein Export von Plaintext QR-Rechnung (bzw. QR-Zahlteil).");
         }
         return new Daten(Empfaenger.ausMap(e), Korrekturen.ausMap(m.get("korrekturen")));
     }
