@@ -1,0 +1,27 @@
+# iOS-App (Karte 2718): Kern testen und App für den Simulator bauen, ohne Signatur.
+# Läuft nur, wenn sich ios/ ändert; das Desktop-Release (build.yml) bleibt davon unberührt.
+name: ios
+on:
+  push:
+    branches: [master]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - name: Kern testen
+        working-directory: ios/Kern
+        run: swift test
+      - name: App bauen (Simulator)
+        working-directory: ios
+        run: xcodebuild build -project QRZahlteil.xcodeproj -scheme QRZahlteil -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
