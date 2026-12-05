@@ -24,4 +24,11 @@ jobs:
         run: swift test
       - name: App bauen (Simulator)
         working-directory: ios
-        run: xcodebuild build -project QRZahlteil.xcodeproj -scheme QRZahlteil -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+        run: xcodebuild build -project QRZahlteil.xcodeproj -scheme QRZahlteil -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Screenshots (Simulator)
+        working-directory: ios
+        run: AppStore/screenshots.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: ios/AppStore/screenshots

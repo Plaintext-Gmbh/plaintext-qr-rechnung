@@ -44,6 +44,7 @@ public struct Rechnung: Equatable, Sendable {
     /// Die Angaben ergeben keine gültige QR-Rechnung; je Feld eine Meldung.
     public struct Ungueltig: Error, Equatable {
         public let felder: [String: String]
+        public init(felder: [String: String]) { self.felder = felder }
     }
 
     /// Typ der Referenz, wie er in den QR-Code geht.
@@ -75,7 +76,7 @@ public struct Rechnung: Equatable, Sendable {
     }
 
     /// Bereinigt (Leerzeichen, unzulässige Zeichen) und prüft nach SIX; liefert die bereinigte Rechnung.
-    public func geprueft() throws(Ungueltig) -> Rechnung {
+    public func geprueft() throws -> Rechnung {
         var r = self
         r.konto = Pruefziffern.normal(konto)
         r.empfaenger = Self.bereinigt(empfaenger)
