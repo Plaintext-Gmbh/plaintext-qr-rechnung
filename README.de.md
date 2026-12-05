@@ -55,9 +55,16 @@ Alle Versionen und Prüfsummen (`SHA256SUMS.txt`): [Releases](https://github.com
 eine ein oder die Rechnung enthält schon eine gültige); mit einer normalen IBAN gibt es keine Referenz, oder
 *SCOR* wählen für eine Creditor Reference (ISO 11649).
 
-**Auf einen anderen Computer mitnehmen:** Menü *Datei → Daten exportieren …* schreibt die gemerkten Angaben
-(Zahlungsempfänger und Konto) in eine lesbare JSON-Datei; *Datei → Daten importieren …* lädt sie wieder. Der
-Import prüft Pflichtfelder und die IBAN-Prüfziffer und fragt nach, bevor er etwas ersetzt.
+**Gemerkte Korrekturen:** Ändert man gegenüber der Erkennung den Zahlungspflichtigen, die Währung, die
+Referenzart, die Rechnungsinformationen oder die Sprache des Zahlteils, merkt sich das Programm das für diese
+Rechnung (gleiche IBAN auf der Rechnung und gleicher erkannter Zahlungspflichtiger). Kommt wieder eine solche
+Rechnung, erscheint der Knopf *Gemerkte Korrekturen einfüllen* und setzt dieselben Korrekturen ein. Betrag,
+Referenz und Mitteilung werden nie gemerkt, sie ändern sich mit jeder Rechnung. Ablage:
+`~/.qr-zahlteil/korrekturen.json`.
+
+**Auf einen anderen Computer mitnehmen:** Menü *Datei → Daten exportieren …* schreibt Zahlungsempfänger, Konto
+und gemerkte Korrekturen in eine lesbare JSON-Datei; *Datei → Daten importieren …* lädt sie wieder. Der Import
+prüft Pflichtfelder und die IBAN-Prüfziffer und fragt nach, bevor er etwas ersetzt.
 
 **Grenzen:** PDFs mit Öffnungspasswort lassen sich nicht verarbeiten. Die Oberfläche ist deutsch; den Zahlteil
 selbst druckt das Programm auf Deutsch, Französisch, Italienisch oder Englisch.
