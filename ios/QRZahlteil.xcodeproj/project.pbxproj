@@ -184,7 +184,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "QRZahlteil-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "QR-Zahlteil";
+				INFOPLIST_KEY_CFBundleDisplayName = Slipper;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Zum Scannen von Rechnungen. Die Bilder bleiben auf dem Gerät.";
@@ -197,7 +197,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ch.plaintext.qrzahlteil;
+				PRODUCT_BUNDLE_IDENTIFIER = ch.plaintext.slipper;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
@@ -216,7 +216,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "QRZahlteil-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "QR-Zahlteil";
+				INFOPLIST_KEY_CFBundleDisplayName = Slipper;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Zum Scannen von Rechnungen. Die Bilder bleiben auf dem Gerät.";
@@ -229,7 +229,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ch.plaintext.qrzahlteil;
+				PRODUCT_BUNDLE_IDENTIFIER = ch.plaintext.slipper;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;

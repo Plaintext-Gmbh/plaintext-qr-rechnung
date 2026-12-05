@@ -1,5 +1,5 @@
 // swift-tools-version: 6.0
-// Kern der iOS-App QR-Zahlteil: Prüfung nach SIX, Erkennung, Zahlteil-PDF, Datenformat. Ohne UIKit, darum auf macOS testbar.
+// Kern der iOS-App Slipper (früher QR-Zahlteil): Prüfung nach SIX, Erkennung, Zahlteil-PDF, Datenformat. Ohne UIKit, darum auf macOS testbar.
 import PackageDescription
 
 let package = Package(

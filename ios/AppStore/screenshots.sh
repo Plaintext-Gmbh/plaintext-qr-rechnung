@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 APP=build/Build/Products/Debug-iphonesimulator/QRZahlteil.app
-ID=ch.plaintext.qrzahlteil
+ID=ch.plaintext.slipper
 mkdir -p AppStore/screenshots
 for praefix in "iPhone 17 Pro Max" "iPad Pro 13-inch"; do
   udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; p=sys.argv[1]; print(next(d['udid'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['name'].startswith(p)))" "$praefix")
