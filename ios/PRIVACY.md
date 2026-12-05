@@ -1,6 +1,6 @@
-# Datenschutz – Slipper für iPhone und iPad
+# Datenschutz – Plaintext QR-Rechnung für iPhone und iPad
 
-**Deutsch** · [English](#privacy--slipper-for-iphone-and-ipad)
+**Deutsch** · [English](#privacy--plaintext-qr-bill-for-iphone-and-ipad)
 
 Stand: 5. Dezember 2026. Anbieterin: Plaintext GmbH, Schweiz, [hello@plaintext.ch](mailto:hello@plaintext.ch).
 
@@ -13,7 +13,7 @@ Stand: 5. Dezember 2026. Anbieterin: Plaintext GmbH, Schweiz, [hello@plaintext.c
 - Die Kamera wird nur zum Scannen von Rechnungen verwendet, wenn Sie es auslösen.
 - Daten verlassen das Gerät nur, wenn Sie selbst ein PDF oder einen Export teilen.
 
-# Privacy – Slipper for iPhone and iPad
+# Privacy – Plaintext QR-Bill for iPhone and iPad
 
 As of 5 December 2026. Provider: Plaintext GmbH, Switzerland, [hello@plaintext.ch](mailto:hello@plaintext.ch).
 

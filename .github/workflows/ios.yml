@@ -36,10 +36,10 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild archive -project QRZahlteil.xcodeproj -scheme QRZahlteil -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath build/Slipper.xcarchive \
+            -destination 'generic/platform=iOS' -archivePath build/QR-Rechnung.xcarchive \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO
-          ditto -c -k --keepParent build/Slipper.xcarchive build/Slipper.xcarchive.zip
+          ditto -c -k --keepParent build/QR-Rechnung.xcarchive build/QR-Rechnung.xcarchive.zip
       - uses: actions/upload-artifact@v4
         with:
           name: archiv
-          path: ios/build/Slipper.xcarchive.zip
+          path: ios/build/QR-Rechnung.xcarchive.zip
