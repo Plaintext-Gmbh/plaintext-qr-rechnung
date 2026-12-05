@@ -18,7 +18,7 @@ struct QRZahlteilApp: App {
                 .environment(modell)
                 .tint(Brand.blau)
                 .onOpenURL { url in
-                    // PDF oder Bild über «Teilen → Slipper» oder «Öffnen in …»
+                    // PDF oder Bild über «Teilen → QR-Rechnung» oder «Öffnen in …»
                     let zugriff = url.startAccessingSecurityScopedResource()
                     defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
                     guard let inhalt = try? Data(contentsOf: url) else { return }
@@ -102,7 +102,7 @@ struct Hauptansicht: View {
                 ToolbarItem(placement: .principal) {
                     HStack(spacing: 8) {
                         Signet(groesse: 24)
-                        Text("Slipper").font(.headline)
+                        Text("Plaintext QR-Rechnung").font(.headline)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -409,7 +409,7 @@ struct EmpfaengerAnsicht: View {
                         ShareLink(item: exportDatei) { Label("Daten exportieren …", systemImage: "square.and.arrow.up") }
                     }
                 } header: { Text("Auf ein anderes Gerät mitnehmen") } footer: {
-                    Text("Zahlungsempfänger, Konto und \(modell.daten.korrekturen.anzahl) gemerkte Korrektur(en) als JSON-Datei, gleiches Format wie Slipper für Windows, macOS und Linux.")
+                    Text("Zahlungsempfänger, Konto und \(modell.daten.korrekturen.anzahl) gemerkte Korrektur(en) als JSON-Datei, gleiches Format wie die Desktop-Version für Windows, macOS und Linux.")
                 }
             }
             .navigationTitle("Zahlungsempfänger")

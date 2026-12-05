@@ -1,9 +1,9 @@
-# Slipper (früher QR-Zahlteil) für iPhone und iPad
+# Plaintext QR-Rechnung für iPhone und iPad
 
 Native iOS-App (SwiftUI, ab iOS 17), die einer Rechnung den **Zahlteil der Schweizer QR-Rechnung** (SIX-Standard)
 als letzte Seite anhängt – dieselbe Aufgabe wie das Desktop-Programm in diesem Repo, komplett auf dem Gerät.
 
-- **PDF oder Bild** aus «Dateien», über *Teilen → Slipper* (oder *Öffnen in …*) aus Mail, Safari usw., oder
+- **PDF oder Bild** aus «Dateien», über *Teilen → QR-Rechnung* (oder *Öffnen in …*) aus Mail, Safari usw., oder
   **Rechnung scannen** mit dem Dokumentenscanner (VisionKit). Gescannte Rechnungen liest die Texterkennung von
   Apple (Vision) auf dem Gerät.
 - Felder vorausgefüllt wie am Desktop (gleiche Erkennungsregeln: Total, Rechnungsnummer, IBAN, Referenz,
