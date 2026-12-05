@@ -1,0 +1,75 @@
+# QR-Zahlteil
+
+**English** · [Deutsch](README.de.md)
+
+Desktop app for Windows, macOS and Linux that appends the **Swiss QR-bill payment part** (QR-Zahlteil, SIX
+standard) to an invoice. Drop in a PDF – with a text layer or scanned – or a scanned image, check the
+pre-filled form, and you get a new PDF with the payment part as its **last page**.
+
+- **Fully local:** no network access, no upload, no telemetry. Invoices contain third-party data; they never
+  leave your computer.
+- **No installation, no separate Java:** unpack and start. The folder can be copied to another computer or a
+  USB stick.
+- **Scans too:** built-in text recognition (Tesseract, German/French/Italian) for scanned PDFs and images
+  (JPG, PNG, TIFF).
+- **Every field editable:** account (IBAN or QR-IBAN), payee, amount, currency, payer, reference
+  (QRR/SCOR/NON), additional information and billing information – pre-filled from the invoice, validated
+  against the SIX standard (check digits, lengths) before the PDF is written.
+- The original stays untouched; the result is saved next to it as `<name> mit QR.pdf`.
+
+## Download
+
+| Platform | File |
+| --- | --- |
+| Windows 10/11 (x64) | [QR-Zahlteil-windows-x64.zip](https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil/releases/latest/download/QR-Zahlteil-windows-x64.zip) |
+| macOS (Apple silicon) | [QR-Zahlteil-macos-arm64.dmg](https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil/releases/latest/download/QR-Zahlteil-macos-arm64.dmg) |
+| Linux (x64) | [QR-Zahlteil-linux-x64.tar.gz](https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil/releases/latest/download/QR-Zahlteil-linux-x64.tar.gz) |
+
+All versions and checksums (`SHA256SUMS.txt`): [Releases](https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil/releases).
+
+### Starting it
+
+- **Windows:** unpack the ZIP, double-click `QR-Zahlteil.exe`. If Windows shows "Windows protected your PC":
+  "More info" → "Run anyway" (the app is not code-signed).
+- **macOS:** open the DMG and drag *QR-Zahlteil* into *Applications*. The first time, right-click the app →
+  "Open" → "Open" (the app is not notarised by Apple).
+- **Linux:** `tar xzf QR-Zahlteil-linux-x64.tar.gz`, then start `QR-Zahlteil/bin/QR-Zahlteil`.
+
+## How to use it
+
+1. **First start:** enter the payee – who receives the money: account (IBAN or QR-IBAN from your bank), name,
+   street, number, postcode, town, country. It is remembered (`~/.qr-zahlteil/empfaenger.properties`).
+2. **Drop the invoice** into the window (or click the drop area). Scans take a few seconds for text
+   recognition.
+3. **Check the form.** The app shows where it found the amount ("Total", "zu bezahlen", …); the amount
+   drop-down lists every other amount it found. If no total is found with certainty, the field stays empty
+   rather than guessing. The payer is taken from the address block of the invoice, the message from the
+   invoice number. Every field can be corrected.
+4. **"PDF mit Zahlteil erzeugen"** – the new PDF is written next to the original. Fields that do not pass
+   validation are marked red with the reason.
+
+**Reference:** with a QR-IBAN the app creates a QR reference from the invoice number (unless you enter one or
+the invoice already contains a valid one); with a normal IBAN there is no reference, or choose *SCOR* for a
+creditor reference (ISO 11649).
+
+**Limits:** password-protected PDFs (open password) cannot be processed. The user interface is in German; the
+payment part itself can be printed in German, French, Italian or English.
+
+## Development
+
+- Java 25, Swing, [Apache PDFBox](https://pdfbox.apache.org/),
+  [SwissQRBill](https://github.com/manuelbl/SwissQRBill), Tesseract via
+  [JavaCPP Presets](https://github.com/bytedeco/javacpp-presets). Everything from Maven Central.
+- Build and test: `mvn verify` (UI test additionally: `xvfb-run mvn verify`). Native libraries for another
+  platform: `-Djavacpp.platform=windows-x86_64` (or `macosx-arm64`, `macosx-x86_64`).
+- Packages: workflow [`build`](.github/workflows/build.yml) builds on Windows, macOS and Linux with
+  `jpackage`, runs `--selbsttest` on each finished program and, for a tag `v*`, publishes the release.
+- Tests cover recognition on sample invoices (text and scan), QR content against the SwissQRBill library, and a
+  positive check that reads the printed QR code back with ZXing, as a banking app would.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## License
+
+[Mozilla Public License 2.0](LICENSE) – © Plaintext GmbH and contributors. Bundled third-party components
+(Tesseract language data, libraries) are listed in [NOTICE](NOTICE).

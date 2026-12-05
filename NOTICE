@@ -1,0 +1,33 @@
+QR-Zahlteil
+Copyright (c) Plaintext GmbH and contributors
+
+This product is licensed under the Mozilla Public License, Version 2.0.
+A copy of the license is provided in the file LICENSE, and is also
+available at https://mozilla.org/MPL/2.0/.
+
+--------------------------------------------------------------------------
+Third-party files bundled in this repository
+--------------------------------------------------------------------------
+
+1) Tesseract language data (tessdata_fast)
+   Files:   src/main/resources/tessdata/{deu,fra,ita}.traineddata
+   License: Apache-2.0
+   Copyright (c) Google Inc. and the Tesseract contributors
+   https://github.com/tesseract-ocr/tessdata_fast
+   Redistributed unmodified.
+
+--------------------------------------------------------------------------
+Runtime dependencies (in the released packages)
+--------------------------------------------------------------------------
+
+The packages contain a trimmed Java runtime (Eclipse Temurin / OpenJDK,
+GPL-2.0 with Classpath Exception) and these libraries from Maven Central,
+used unmodified:
+
+  * Apache PDFBox, FontBox, pdfbox-io        Apache-2.0
+  * Apache Commons Logging                   Apache-2.0
+  * SwissQRBill (net.codecrete.qrbill)       MIT
+  * QR Code generator (io.nayuki)            MIT
+  * JavaCPP, JavaCPP Presets                 Apache-2.0 or GPL-2.0 with Classpath Exception
+  * Tesseract OCR (native, via JavaCPP)      Apache-2.0
+  * Leptonica (native, via JavaCPP)          BSD-2-Clause

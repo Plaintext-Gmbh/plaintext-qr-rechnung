@@ -1,0 +1,105 @@
+# Bau, Tests und portable Pakete für Windows, macOS und Linux (Karte 2716).
+# jpackage baut nur für das eigene Betriebssystem, darum ein Runner je Plattform.
+# Ein Tag v* erzeugt das GitHub-Release mit festen Dateinamen, damit
+# .../releases/latest/download/<Datei> immer auf die neueste Version zeigt.
+name: build
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paket:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            plattform: linux-x86_64
+            datei: QR-Zahlteil-linux-x64.tar.gz
+          - os: windows-latest
+            plattform: windows-x86_64
+            datei: QR-Zahlteil-windows-x64.zip
+          - os: macos-latest
+            plattform: macosx-arm64
+            datei: QR-Zahlteil-macos-arm64.dmg
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Bauen und testen (Linux zusätzlich mit Oberflächentest unter xvfb)
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then pre="xvfb-run -a"; else pre=""; fi
+          $pre mvn -B verify -Djavacpp.platform=${{ matrix.plattform }}
+          grep -h "Tests run" target/surefire-reports/*.txt
+      - name: App-Image mit eigenem Java (jpackage)
+        run: |
+          version=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          mkdir -p target/app
+          cp target/lib/*.jar target/qr-zahlteil.jar target/app/
+          jpackage --type app-image --name QR-Zahlteil --app-version "$version" --vendor "Plaintext GmbH" \
+            --input target/app --main-jar qr-zahlteil.jar --main-class ch.plaintext.qrzahlteil.Start \
+            --add-modules java.base,java.desktop,java.logging,jdk.unsupported \
+            --java-options "--enable-native-access=ALL-UNNAMED" \
+            --jlink-options "--strip-debug --no-man-pages --no-header-files --strip-native-commands --compress=zip-9" \
+            --dest target/dist
+      - name: Selbsttest des fertigen Programms (Texterkennung, Erkennung, Zahlteil)
+        if: runner.os != 'Windows'
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then target/dist/QR-Zahlteil.app/Contents/MacOS/QR-Zahlteil --selbsttest
+          else target/dist/QR-Zahlteil/bin/QR-Zahlteil --selbsttest; fi
+      - name: Selbsttest des fertigen Programms (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath target/dist/QR-Zahlteil/QR-Zahlteil.exe -ArgumentList '--selbsttest' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Selbsttest fehlgeschlagen: $($p.ExitCode)" }
+          Write-Host "Selbsttest OK (Exit 0)"
+      - name: Paket
+        run: |
+          case "$RUNNER_OS" in
+            Linux)   cp README.md LICENSE NOTICE target/dist/QR-Zahlteil/
+                     tar -C target/dist -czf "${{ matrix.datei }}" QR-Zahlteil ;;
+            Windows) cp README.md LICENSE NOTICE target/dist/QR-Zahlteil/
+                     (cd target/dist && 7z a -tzip "../../${{ matrix.datei }}" QR-Zahlteil > /dev/null) ;;
+            macOS)   jpackage --type dmg --app-image target/dist/QR-Zahlteil.app --name QR-Zahlteil \
+                       --app-version "$VERSION" --vendor "Plaintext GmbH" --dest target/dmg
+                     mv target/dmg/*.dmg "${{ matrix.datei }}" ;;
+          esac
+          ls -la "${{ matrix.datei }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.datei }}
+          path: ${{ matrix.datei }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: paket
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: pakete
+          merge-multiple: true
+      - name: GitHub-Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la pakete
+          (cd pakete && sha256sum * > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" pakete/* --repo "$GITHUB_REPOSITORY" --title "QR-Zahlteil $GITHUB_REF_NAME" --generate-notes
