@@ -39,7 +39,7 @@ final class Selbsttest {
 
     static int ausfuehren() {
         try {
-            Path tmp = Files.createTempDirectory("qr-zahlteil-selbsttest");
+            Path tmp = Files.createTempDirectory("slipper-selbsttest");
             Empfaenger.datei = tmp.resolve("empfaenger.properties");
             RechnungsLeser.Angaben a = RechnungsLeser.lies(RechnungsLeser.alsPdf(scanPng(MUSTER)), "6003");
             if (!a.texterkennung() || !new BigDecimal("1297.20").equals(a.betrag())

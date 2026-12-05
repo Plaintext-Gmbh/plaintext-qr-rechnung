@@ -54,6 +54,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.WindowEvent;
 import java.awt.font.TextAttribute;
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -79,7 +80,7 @@ public final class Start {
     private static final Color INK_900 = new Color(0x0A0A14);
     static final String KONTAKT = "hello@plaintext.ch";
 
-    final JFrame fenster = new JFrame("QR-Zahlteil");
+    final JFrame fenster = new JFrame("Slipper");
     private final JLabel ablage = new JLabel(
             "<html><b style='font-size:1.15em'>Rechnung hierher ziehen</b><br>"
                     + "<span style='color:#6b6c80'>PDF oder Scan (JPG, PNG, TIFF) – oder klicken zum Auswählen</span></html>",
@@ -138,8 +139,13 @@ public final class Start {
         if (args.length > 0 && args[0].equals("--selbsttest")) {
             System.exit(Selbsttest.ausfuehren());
         }
+        try {
+            Datenordner.uebernehmen(Datenordner.ALT, Datenordner.ORDNER);
+        } catch (IOException e) {
+            System.err.println("Alte Daten aus " + Datenordner.ALT + " nicht übernommen: " + e); // alter Ordner bleibt unberührt
+        }
         System.setProperty("apple.laf.useScreenMenuBar", "true"); // macOS: Menü oben in der Systemleiste
-        System.setProperty("apple.awt.application.name", "QR-Zahlteil");
+        System.setProperty("apple.awt.application.name", "Slipper");
         SwingUtilities.invokeLater(() -> {
             aussehen();
             Start s = new Start();
@@ -379,7 +385,7 @@ public final class Start {
 
     /** Kopfzeile wie die Navigation von plaintext.ch: Signet, Name, feine Linie. */
     private static JPanel kopf() {
-        JLabel titel = new JLabel("QR-Zahlteil", new Signet(26), SwingConstants.LEFT);
+        JLabel titel = new JLabel("Slipper", new Signet(26), SwingConstants.LEFT);
         titel.setIconTextGap(10);
         titel.setFont(titel.getFont().deriveFont(Font.BOLD, titel.getFont().getSize2D() + 5));
         titel.setForeground(INK_900);
@@ -415,7 +421,7 @@ public final class Start {
         datei.addSeparator();
         datei.add(beenden);
         JMenu hilfe = new JMenu("Hilfe");
-        JMenuItem ueber = new JMenuItem("Über QR-Zahlteil");
+        JMenuItem ueber = new JMenuItem("Über Slipper");
         ueber.addActionListener(ev -> ueber());
         hilfe.add(ueber);
         JMenuBar leiste = new JMenuBar();
@@ -427,7 +433,7 @@ public final class Start {
     /** Schreibt die gespeicherten Eingaben (Zahlungsempfänger, gemerkte Korrekturen) in eine JSON-Datei, z.B. für einen zweiten Rechner. */
     private void exportieren() {
         JFileChooser w = new JFileChooser();
-        w.setSelectedFile(new File("qr-zahlteil-daten.json"));
+        w.setSelectedFile(new File("slipper-daten.json"));
         if (w.showSaveDialog(fenster) != JFileChooser.APPROVE_OPTION) {
             return;
         }
@@ -447,7 +453,7 @@ public final class Start {
     /** Liest einen Export, prüft ihn und ersetzt nach Rückfrage die gespeicherten Eingaben. */
     private void importieren() {
         JFileChooser w = new JFileChooser();
-        w.setFileFilter(new FileNameExtensionFilter("QR-Zahlteil-Daten (JSON)", "json"));
+        w.setFileFilter(new FileNameExtensionFilter("Slipper-Daten (JSON)", "json"));
         if (w.showOpenDialog(fenster) != JFileChooser.APPROVE_OPTION) {
             return;
         }
@@ -478,14 +484,14 @@ public final class Start {
     private void ueber() {
         String version = Start.class.getPackage().getImplementationVersion();
         JOptionPane.showMessageDialog(fenster, """
-                QR-Zahlteil %s
+                Slipper %s
                 © Plaintext GmbH · Mozilla Public License 2.0
-                https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil
+                https://github.com/Plaintext-Gmbh/plaintext-slipper
 
                 Läuft komplett lokal: kein Netz, keine Telemetrie.
                 Bereitstellung «as is», ohne Gewähr; gepflegt nach best effort.
                 Rückmeldungen und Sicherheitsbefunde: %s""".formatted(version == null ? "(Entwicklung)" : version, KONTAKT),
-                "Über QR-Zahlteil", JOptionPane.INFORMATION_MESSAGE, new Signet(56));
+                "Über Slipper", JOptionPane.INFORMATION_MESSAGE, new Signet(56));
     }
 
     private static JPanel paar(JComponent a, JComponent b) {

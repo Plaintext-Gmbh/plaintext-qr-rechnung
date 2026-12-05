@@ -1,4 +1,4 @@
-# QR-Zahlteil
+# Slipper
 
 **English** · [Deutsch](README.de.md)
 
@@ -6,7 +6,11 @@ Desktop app for Windows, macOS and Linux that appends the **Swiss QR-bill paymen
 standard) to an invoice. Drop in a PDF – with a text layer or scanned – or a scanned image, check the
 pre-filled form, and you get a new PDF with the payment part as its **last page**.
 
-![QR-Zahlteil window](docs/screenshot.png)
+Until version 2.2 the app was called **QR-Zahlteil**. Version 2.3 takes over your saved data from
+`~/.qr-zahlteil` into `~/.slipper` on first start (the old folder is left in place); old download links
+keep working.
+
+![Slipper window](docs/screenshot.png)
 
 - **Fully local:** no network access, no upload, no telemetry. Invoices contain third-party data; they never
   leave your computer.
@@ -23,24 +27,24 @@ pre-filled form, and you get a new PDF with the payment part as its **last page*
 
 | Platform | File |
 | --- | --- |
-| Windows 10/11 (x64) | [QR-Zahlteil-windows-x64.zip](https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil/releases/latest/download/QR-Zahlteil-windows-x64.zip) |
-| macOS (Apple silicon) | [QR-Zahlteil-macos-arm64.dmg](https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil/releases/latest/download/QR-Zahlteil-macos-arm64.dmg) |
-| Linux (x64) | [QR-Zahlteil-linux-x64.tar.gz](https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil/releases/latest/download/QR-Zahlteil-linux-x64.tar.gz) |
+| Windows 10/11 (x64) | [Slipper-windows-x64.zip](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-windows-x64.zip) |
+| macOS (Apple silicon) | [Slipper-macos-arm64.dmg](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-macos-arm64.dmg) |
+| Linux (x64) | [Slipper-linux-x64.tar.gz](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases/latest/download/Slipper-linux-x64.tar.gz) |
 
-All versions and checksums (`SHA256SUMS.txt`): [Releases](https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil/releases).
+All versions and checksums (`SHA256SUMS.txt`): [Releases](https://github.com/Plaintext-Gmbh/plaintext-slipper/releases).
 
 ### Starting it
 
-- **Windows:** unpack the ZIP, double-click `QR-Zahlteil.exe`. If Windows shows "Windows protected your PC":
+- **Windows:** unpack the ZIP, double-click `Slipper.exe`. If Windows shows "Windows protected your PC":
   "More info" → "Run anyway" (the app is not code-signed).
-- **macOS:** open the DMG and drag *QR-Zahlteil* into *Applications*. The first time, right-click the app →
+- **macOS:** open the DMG and drag *Slipper* into *Applications*. The first time, right-click the app →
   "Open" → "Open" (the app is not notarised by Apple).
-- **Linux:** `tar xzf QR-Zahlteil-linux-x64.tar.gz`, then start `QR-Zahlteil/bin/QR-Zahlteil`.
+- **Linux:** `tar xzf Slipper-linux-x64.tar.gz`, then start `Slipper/bin/Slipper`.
 
 ## How to use it
 
 1. **First start:** enter the payee – who receives the money: account (IBAN or QR-IBAN from your bank), name,
-   street, number, postcode, town, country. It is remembered (`~/.qr-zahlteil/empfaenger.properties`).
+   street, number, postcode, town, country. It is remembered (`~/.slipper/empfaenger.properties`).
 2. **Drop the invoice** into the window (or click the drop area). Scans take a few seconds for text
    recognition.
 3. **Check the form.** The app shows where it found the amount ("Total", "zu bezahlen", …); the amount
@@ -58,7 +62,7 @@ creditor reference (ISO 11649).
 language of the payment part compared with what was recognised, the app remembers it for that invoice (same
 IBAN on the invoice and same recognised payer). Next time such an invoice is dropped in, the button
 *Gemerkte Korrekturen einfüllen* appears and fills in the same corrections. Amount, reference and message are
-never remembered, as they change with every invoice. Stored in `~/.qr-zahlteil/korrekturen.json`.
+never remembered, as they change with every invoice. Stored in `~/.slipper/korrekturen.json`.
 
 **Moving to another computer:** menu *Datei → Daten exportieren …* writes the payee, account and remembered
 corrections to a readable JSON file; *Datei → Daten importieren …* loads them again. The import checks required
@@ -83,7 +87,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## Disclaimer and feedback
 
-QR-Zahlteil is provided free of charge **"as is"**, without any warranty. Any liability for damage arising from
+Slipper is provided free of charge **"as is"**, without any warranty. Any liability for damage arising from
 its use is excluded to the extent permitted by law. It is maintained on a best-effort basis. Feedback, feature
 requests and security findings: [hello@plaintext.ch](mailto:hello@plaintext.ch) (security: see
 [SECURITY.md](SECURITY.md)).
