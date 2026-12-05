@@ -16,8 +16,8 @@ Werte zum Übertragen in App Store Connect. Grenzen von Apple: Name und Untertit
 | Altersfreigabe | 4+ (alle Fragen «Nein») |
 | Copyright | 2026 Plaintext GmbH |
 | Support-URL | https://plaintext.ch/qr-zahlteil/ (en: https://plaintext.ch/en/qr-bill/; live, gemessen 05.12.2026 18:05, HTTP 200). Die Produkte-Seite https://plaintext.ch/produkte/ wartet auf Daniels Go (clau-028) |
-| Marketing-URL | https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil |
-| Datenschutz-URL | https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil/blob/master/ios/PRIVACY.md |
+| Marketing-URL | https://github.com/Plaintext-Gmbh/plaintext-slipper |
+| Datenschutz-URL | https://github.com/Plaintext-Gmbh/plaintext-slipper/blob/master/ios/PRIVACY.md |
 | Kontakt (App-Prüfung) | hello@plaintext.ch |
 | App-Datenschutz | «Daten werden nicht erhoben» (keine Datentypen ankreuzen) |
 | Exportkonformität | keine Verschlüsselung (`ITSAppUsesNonExemptEncryption` = NO im Info.plist) |

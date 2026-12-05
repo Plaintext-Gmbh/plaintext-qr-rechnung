@@ -356,8 +356,11 @@ struct PDFVorschau: UIViewRepresentable {
         let v = PDFView()
         v.autoScales = true
         v.document = PDFDocument(url: url)
-        if let letzte = v.document?.page(at: (v.document?.pageCount ?? 1) - 1) {
-            v.go(to: letzte)
+        // Zur letzten Seite (Zahlteil) erst nach dem Layout, sonst bleibt die Ansicht auf Seite 1
+        DispatchQueue.main.async {
+            if let d = v.document, let letzte = d.page(at: d.pageCount - 1) {
+                v.go(to: letzte)
+            }
         }
         return v
     }
