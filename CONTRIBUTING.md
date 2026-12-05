@@ -1,8 +1,8 @@
-# Contributing to QR-Zahlteil
+# Contributing to Slipper
 
 Issues and pull requests are welcome.
 
-- **Bugs:** open a [GitHub issue](https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil/issues) with steps to
+- **Bugs:** open a [GitHub issue](https://github.com/Plaintext-Gmbh/plaintext-slipper/issues) with steps to
   reproduce. **Never attach a real invoice** – it contains personal data. Describe the layout or attach an
   invoice with invented data.
 - **Security issues:** see [SECURITY.md](SECURITY.md), not a public issue.

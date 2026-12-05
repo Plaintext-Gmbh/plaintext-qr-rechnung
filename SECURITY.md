@@ -12,6 +12,6 @@ Only the latest release receives fixes.
 
 ## Design
 
-QR-Zahlteil runs fully offline: it opens no network connections and sends no telemetry. Input files are
+Slipper runs fully offline: it opens no network connections and sends no telemetry. Input files are
 only read; the result is written to a new file next to the original. The payee data is stored locally in
-`~/.qr-zahlteil/empfaenger.properties`.
+`~/.slipper/empfaenger.properties`.

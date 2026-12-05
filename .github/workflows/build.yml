@@ -21,13 +21,13 @@ jobs:
         include:
           - os: ubuntu-latest
             plattform: linux-x86_64
-            datei: QR-Zahlteil-linux-x64.tar.gz
+            datei: Slipper-linux-x64.tar.gz
           - os: windows-latest
             plattform: windows-x86_64
-            datei: QR-Zahlteil-windows-x64.zip
+            datei: Slipper-windows-x64.zip
           - os: macos-latest
             plattform: macosx-arm64
-            datei: QR-Zahlteil-macos-arm64.dmg
+            datei: Slipper-macos-arm64.dmg
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -49,11 +49,11 @@ jobs:
           version=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
           echo "VERSION=$version" >> "$GITHUB_ENV"
           mkdir -p target/app
-          cp target/lib/*.jar target/qr-zahlteil.jar target/app/
+          cp target/lib/*.jar target/slipper.jar target/app/
           case "$RUNNER_OS" in Windows) icon=ico ;; macOS) icon=icns ;; *) icon=png ;; esac
-          jpackage --type app-image --name QR-Zahlteil --app-version "$version" --vendor "Plaintext GmbH" \
-            --icon "src/packaging/QR-Zahlteil.$icon" \
-            --input target/app --main-jar qr-zahlteil.jar --main-class ch.plaintext.qrzahlteil.Start \
+          jpackage --type app-image --name Slipper --app-version "$version" --vendor "Plaintext GmbH" \
+            --icon "src/packaging/Slipper.$icon" \
+            --input target/app --main-jar slipper.jar --main-class ch.plaintext.qrzahlteil.Start \
             --add-modules java.base,java.desktop,java.logging,jdk.unsupported \
             --java-options "--enable-native-access=ALL-UNNAMED" \
             --jlink-options "--strip-debug --no-man-pages --no-header-files --strip-native-commands --compress=zip-9" \
@@ -61,23 +61,23 @@ jobs:
       - name: Selbsttest des fertigen Programms (Texterkennung, Erkennung, Zahlteil)
         if: runner.os != 'Windows'
         run: |
-          if [ "$RUNNER_OS" = macOS ]; then target/dist/QR-Zahlteil.app/Contents/MacOS/QR-Zahlteil --selbsttest
-          else target/dist/QR-Zahlteil/bin/QR-Zahlteil --selbsttest; fi
+          if [ "$RUNNER_OS" = macOS ]; then target/dist/Slipper.app/Contents/MacOS/Slipper --selbsttest
+          else target/dist/Slipper/bin/Slipper --selbsttest; fi
       - name: Selbsttest des fertigen Programms (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath target/dist/QR-Zahlteil/QR-Zahlteil.exe -ArgumentList '--selbsttest' -Wait -PassThru
+          $p = Start-Process -FilePath target/dist/Slipper/Slipper.exe -ArgumentList '--selbsttest' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Selbsttest fehlgeschlagen: $($p.ExitCode)" }
           Write-Host "Selbsttest OK (Exit 0)"
       - name: Paket
         run: |
           case "$RUNNER_OS" in
-            Linux)   cp README.md LICENSE NOTICE target/dist/QR-Zahlteil/
-                     tar -C target/dist -czf "${{ matrix.datei }}" QR-Zahlteil ;;
-            Windows) cp README.md LICENSE NOTICE target/dist/QR-Zahlteil/
-                     (cd target/dist && 7z a -tzip "../../${{ matrix.datei }}" QR-Zahlteil > /dev/null) ;;
-            macOS)   jpackage --type dmg --app-image target/dist/QR-Zahlteil.app --name QR-Zahlteil \
+            Linux)   cp README.md LICENSE NOTICE target/dist/Slipper/
+                     tar -C target/dist -czf "${{ matrix.datei }}" Slipper ;;
+            Windows) cp README.md LICENSE NOTICE target/dist/Slipper/
+                     (cd target/dist && 7z a -tzip "../../${{ matrix.datei }}" Slipper > /dev/null) ;;
+            macOS)   jpackage --type dmg --app-image target/dist/Slipper.app --name Slipper \
                        --app-version "$VERSION" --vendor "Plaintext GmbH" --dest target/dmg
                      mv target/dmg/*.dmg "${{ matrix.datei }}" ;;
           esac
@@ -102,6 +102,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Alte Dateinamen (bis 2.2 «QR-Zahlteil-…») mitliefern, damit bestehende latest-Links weiter laden (Karte 2719)
+          for f in pakete/Slipper-*; do cp "$f" "pakete/QR-Zahlteil-${f#pakete/Slipper-}"; done
           ls -la pakete
           (cd pakete && sha256sum * > SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" pakete/* --repo "$GITHUB_REPOSITORY" --title "QR-Zahlteil $GITHUB_REF_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" pakete/* --repo "$GITHUB_REPOSITORY" --title "Slipper $GITHUB_REF_NAME" --generate-notes

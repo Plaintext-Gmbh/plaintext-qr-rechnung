@@ -11,6 +11,7 @@ import java.util.Map;
 record Daten(Empfaenger empfaenger, Korrekturen korrekturen) {
 
     /** Kennung im Export, damit beim Import keine fremde JSON-Datei durchrutscht. */
+    /** Bleibt trotz neuem Namen: Desktop und iOS lesen dieselben Exporte (Karte 2719, mit 2718 abgestimmt). */
     static final String FORMAT = "qr-zahlteil-daten";
 
     String alsJson() {
@@ -30,7 +31,7 @@ record Daten(Empfaenger empfaenger, Korrekturen korrekturen) {
     static Daten ausJson(String json) {
         if (!(JsonText.lesen(json) instanceof Map<?, ?> m) || !FORMAT.equals(m.get("format"))
                 || !(m.get("empfaenger") instanceof Map<?, ?> e)) {
-            throw new IllegalArgumentException("Die Datei ist kein Export von QR-Zahlteil.");
+            throw new IllegalArgumentException("Die Datei ist kein Export von Slipper (bzw. QR-Zahlteil).");
         }
         return new Daten(Empfaenger.ausMap(e), Korrekturen.ausMap(m.get("korrekturen")));
     }

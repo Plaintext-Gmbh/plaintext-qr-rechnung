@@ -5,11 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>ch.plaintext</groupId>
-    <artifactId>qr-zahlteil</artifactId>
-    <version>2.2.0</version>
-    <name>QR-Zahlteil</name>
+    <artifactId>slipper</artifactId>
+    <version>2.3.0</version>
+    <name>Slipper</name>
     <description>Appends the Swiss QR-bill payment part to an invoice PDF or scan. Runs fully offline.</description>
-    <url>https://github.com/Plaintext-Gmbh/plaintext-qr-zahlteil</url>
+    <url>https://github.com/Plaintext-Gmbh/plaintext-slipper</url>
 
     <licenses>
         <license>
@@ -103,7 +103,7 @@
     </dependencies>
 
     <build>
-        <finalName>qr-zahlteil</finalName>
+        <finalName>slipper</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
