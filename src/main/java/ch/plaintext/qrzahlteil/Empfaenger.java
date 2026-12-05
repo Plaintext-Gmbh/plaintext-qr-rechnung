@@ -20,12 +20,12 @@ import java.util.function.Function;
 
 /**
  * Zahlungsempfänger: der Rechnungssteller selbst. Wird einmal eingetragen und lokal gemerkt
- * ({@code ~/.qr-zahlteil/empfaenger.properties}, dieselbe Datei wie Version 1).
+ * ({@code ~/.slipper/empfaenger.properties}; bis 2.2 unter {@code ~/.qr-zahlteil}, siehe {@link Datenordner}).
  */
 public record Empfaenger(String name, String strasse, String hausnummer, String plz, String ort, String land,
                          String iban) {
 
-    static Path datei = Path.of(System.getProperty("user.home"), ".qr-zahlteil", "empfaenger.properties");
+    static Path datei = Datenordner.ORDNER.resolve("empfaenger.properties");
 
     public static Empfaenger laden() throws IOException {
         Properties p = new Properties();
@@ -50,7 +50,7 @@ public record Empfaenger(String name, String strasse, String hausnummer, String 
         p.setProperty("iban", iban);
         Files.createDirectories(datei.getParent());
         try (OutputStream out = Files.newOutputStream(datei)) {
-            p.store(out, "QR-Zahlteil: Zahlungsempfaenger");
+            p.store(out, "Slipper: Zahlungsempfaenger");
         }
     }
 

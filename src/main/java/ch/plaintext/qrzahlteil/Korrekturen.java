@@ -16,11 +16,11 @@ import java.util.Set;
 /**
  * Gemerkte Korrekturen (Entscheid Daniel 05.12.2026, Karte 2717): was der Benutzer gegenüber der Erkennung
  * geändert hat, je «gleicher Rechnung», damit es bei der nächsten Rechnung wieder vorgeschlagen werden kann.
- * Lokal in {@code ~/.qr-zahlteil/korrekturen.json}.
+ * Lokal in {@code ~/.slipper/korrekturen.json}.
  */
 final class Korrekturen {
 
-    static Path datei = Path.of(System.getProperty("user.home"), ".qr-zahlteil", "korrekturen.json");
+    static Path datei = Datenordner.ORDNER.resolve("korrekturen.json");
 
     /** Nur Felder, die bei derselben Gegenpartei gleich bleiben; Betrag, Referenz und Mitteilung ändern je Rechnung. */
     static final List<String> FELDER = List.of("zahler.name", "zahler.strasse", "zahler.hausnummer", "zahler.plz",
