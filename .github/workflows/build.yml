@@ -79,7 +79,7 @@ jobs:
                      (cd target/dist && 7z a -tzip "../../${{ matrix.datei }}" Plaintext-QR-Rechnung > /dev/null) ;;
             macOS)   jpackage --type dmg --app-image target/dist/Plaintext-QR-Rechnung.app --name Plaintext-QR-Rechnung \
                        --app-version "$VERSION" --vendor "Plaintext GmbH" --dest target/dmg \
-                       --mac-dmg-content "src/packaging/macos-dmg/Zuerst lesen – Read me first.txt"
+                       --mac-dmg-content src/packaging/macos-dmg/Zuerst-lesen_Read-me-first.txt
                      mv target/dmg/*.dmg "${{ matrix.datei }}" ;;
           esac
           ls -la "${{ matrix.datei }}"
