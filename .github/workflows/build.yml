@@ -78,7 +78,8 @@ jobs:
             Windows) cp README.md LICENSE NOTICE target/dist/Plaintext-QR-Rechnung/
                      (cd target/dist && 7z a -tzip "../../${{ matrix.datei }}" Plaintext-QR-Rechnung > /dev/null) ;;
             macOS)   jpackage --type dmg --app-image target/dist/Plaintext-QR-Rechnung.app --name Plaintext-QR-Rechnung \
-                       --app-version "$VERSION" --vendor "Plaintext GmbH" --dest target/dmg
+                       --app-version "$VERSION" --vendor "Plaintext GmbH" --dest target/dmg \
+                       --mac-dmg-content "src/packaging/macos-dmg/Zuerst lesen – Read me first.txt"
                      mv target/dmg/*.dmg "${{ matrix.datei }}" ;;
           esac
           ls -la "${{ matrix.datei }}"
@@ -94,6 +95,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: quelle
       - uses: actions/download-artifact@v4
         with:
           path: pakete
@@ -106,6 +110,8 @@ jobs:
           for f in pakete/Plaintext-QR-Rechnung-*; do
             for alt in QR-Zahlteil Slipper; do cp "$f" "pakete/$alt-${f#pakete/Plaintext-QR-Rechnung-}"; done
           done
+          # Terminal-Installation für macOS ohne Gatekeeper-Dialog, über latest/download/install-mac.sh (Karte 2733)
+          cp quelle/src/packaging/install-mac.sh pakete/
           ls -la pakete
           (cd pakete && sha256sum * > SHA256SUMS.txt)
           gh release create "$GITHUB_REF_NAME" pakete/* --repo "$GITHUB_REPOSITORY" --title "Plaintext QR-Rechnung $GITHUB_REF_NAME" --generate-notes
