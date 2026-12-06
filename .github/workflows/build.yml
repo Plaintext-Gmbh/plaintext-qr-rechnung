@@ -76,13 +76,16 @@ jobs:
           case "$RUNNER_OS" in Windows) icon=ico ;; macOS) icon=icns ;; *) icon=png ;; esac
           sign=()
           if [ -n "$SIGN_NAME" ]; then
-            # Die Beglaubigung prüft auch Bibliotheken in Jars (javacpp, flatlaf): jede einzeln signieren
+            # Die Beglaubigung prüft auch Mach-O-Dateien in Jars (javacpp samt tesseract-Programm, flatlaf): jede einzeln signieren
             for j in "$PWD"/target/app/*.jar; do
-              libs=$(unzip -Z1 "$j" | grep -E '\.(dylib|jnilib)$') || continue
-              x=$(mktemp -d); (cd "$x" && unzip -q "$j" $libs)
-              (cd "$x" && codesign --force --timestamp --options runtime --keychain "$SIGN_KC" \
-                -s "Developer ID Application: $SIGN_NAME" $libs && zip -q "$j" $libs)
-              rm -rf "$x"; echo "signiert in $(basename "$j"): $(echo $libs | wc -w) Bibliotheken"
+              x=$(mktemp -d); (cd "$x" && unzip -q "$j" -x '*.class')
+              libs=$(cd "$x" && find . -type f -exec file {} + | sed -n 's/^\.\/\(.*\): *Mach-O.*/\1/p')
+              if [ -n "$libs" ]; then
+                (cd "$x" && codesign --force --timestamp --options runtime --keychain "$SIGN_KC" \
+                  -s "Developer ID Application: $SIGN_NAME" $libs && zip -q "$j" $libs)
+                echo "signiert in $(basename "$j"): $libs"
+              fi
+              rm -rf "$x"
             done
             sign=(--mac-sign --mac-signing-key-user-name "$SIGN_NAME" --mac-signing-keychain "$SIGN_KC")
           fi
