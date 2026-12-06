@@ -39,17 +39,15 @@ Alle Versionen und Prüfsummen (`SHA256SUMS.txt`): [Releases](https://github.com
 
 - **Windows:** ZIP entpacken, `Plaintext-QR-Rechnung.exe` doppelklicken. Meldet Windows «Der Computer wurde durch
   Windows geschützt»: «Weitere Informationen» → «Trotzdem ausführen» (das Programm ist nicht signiert).
-- **macOS, ohne Warnung (empfohlen):** Programm *Terminal* öffnen, diese Zeile einfügen und Enter drücken:
+- **macOS:** DMG öffnen, *Plaintext-QR-Rechnung* in *Programme* ziehen und doppelklicken. Die App ist mit einer
+  Developer-ID signiert und von Apple beglaubigt, sie startet also ohne Warnung.
+- **macOS, per Terminal (auch für Updates):** Programm *Terminal* öffnen, diese Zeile einfügen und Enter drücken:
 
   ```sh
   curl -fsSL https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases/latest/download/install-mac.sh | sh
   ```
 
-  Das lädt das DMG, prüft die Prüfsumme und installiert die App nach `~/Applications`; danach startet sie per
-  Doppelklick ohne Rückfrage. Gleicher Befehl für Updates.
-- **macOS, aus dem DMG:** DMG öffnen und *Plaintext-QR-Rechnung* in *Programme* ziehen. Meldet macOS beim ersten Start
-  «Apple konnte nicht überprüfen …»: «Fertig», dann *Systemeinstellungen* → *Datenschutz & Sicherheit* → unten bei
-  *Plaintext-QR-Rechnung* «Trotzdem öffnen» (das Programm ist noch nicht von Apple beglaubigt).
+  Das lädt das DMG, prüft die Prüfsumme und installiert die App nach `~/Applications`.
 - **Linux:** `tar xzf Plaintext-QR-Rechnung-linux-x64.tar.gz`, dann `Plaintext-QR-Rechnung/bin/Plaintext-QR-Rechnung` starten.
 
 ## So geht's

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Installiert Plaintext QR-Rechnung nach ~/Applications, ohne Gatekeeper-Dialog (Karte 2733):
-# curl setzt kein Quarantäne-Attribut, darum startet die App danach per Doppelklick ohne Warnung.
+# Installiert oder aktualisiert Plaintext QR-Rechnung in ~/Applications (Karten 2733, 2740):
+# Die App ist beglaubigt; curl setzt ohnehin kein Quarantäne-Attribut.
 # Aufruf: curl -fsSL https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases/latest/download/install-mac.sh | sh
 set -eu
 basis=https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases/latest/download

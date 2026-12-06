@@ -1,25 +1,17 @@
 Plaintext QR-Rechnung für macOS
 ===============================
 
-Ohne Warnung installieren (empfohlen): Programm «Terminal» öffnen, diese Zeile einfügen, Enter drücken:
+Installieren: «Plaintext-QR-Rechnung» in «Programme» ziehen und doppelklicken. Die App ist signiert und
+von Apple beglaubigt, sie startet ohne Warnung.
+
+Per Terminal installieren oder aktualisieren: Programm «Terminal» öffnen, diese Zeile einfügen, Enter drücken:
 
   curl -fsSL https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases/latest/download/install-mac.sh | sh
 
-Die App landet in ~/Applications (Programme im Benutzerordner) und startet danach per Doppelklick.
 
-Aus diesem DMG installieren: «Plaintext-QR-Rechnung» in «Programme» ziehen und doppelklicken. Meldet macOS
-«Apple konnte nicht überprüfen …»: «Fertig» klicken, dann Systemeinstellungen → Datenschutz & Sicherheit →
-ganz unten bei «Plaintext-QR-Rechnung» auf «Trotzdem öffnen» klicken und bestätigen. Nur beim ersten Mal nötig.
-Grund: Die App ist noch nicht von Apple beglaubigt.
+Install: drag «Plaintext-QR-Rechnung» into «Applications» and double-click it. The app is signed and
+notarised by Apple, so it starts without a warning.
 
-
-Install without a warning (recommended): open «Terminal», paste this line, press Enter:
+Install or update from Terminal: open «Terminal», paste this line, press Enter:
 
   curl -fsSL https://github.com/Plaintext-Gmbh/plaintext-qr-rechnung/releases/latest/download/install-mac.sh | sh
-
-The app goes to ~/Applications and then starts with a double-click.
-
-Install from this DMG: drag «Plaintext-QR-Rechnung» into «Applications» and double-click it. If macOS says
-"Apple could not verify …": click "Done", then System Settings → Privacy & Security → at the bottom, next to
-"Plaintext-QR-Rechnung", click "Open Anyway" and confirm. Only needed the first time.
-Reason: the app is not notarised by Apple yet.
