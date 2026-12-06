@@ -125,7 +125,7 @@ jobs:
                      mv target/dmg/*.dmg "${{ matrix.datei }}"
                      if [ -n "$SIGN_NAME" ]; then
                        xcrun notarytool submit "${{ matrix.datei }}" --key "$RUNNER_TEMP/asc.p8" \
-                         --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" --wait --timeout 30m | tee notar.txt
+                         --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" --wait --timeout 60m | tee notar.txt
                        grep -q "status: Accepted" notar.txt || { xcrun notarytool log "$(sed -n 's/^  id: //p' notar.txt | head -1)" \
                          --key "$RUNNER_TEMP/asc.p8" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID"; exit 1; }
                        xcrun stapler staple "${{ matrix.datei }}"
