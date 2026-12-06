@@ -53,6 +53,17 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           umask 077
+          # App-Eintrag beim Schlüssel-Team prüfen, damit ein fehlender Eintrag klar gemeldet wird
+          pip3 install -q --break-system-packages pyjwt cryptography
+          python3 - <<'PY'
+          import os, time, json, urllib.request, jwt
+          t = jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"},
+                         os.environ["ASC_KEY_P8"], algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"], "typ": "JWT"})
+          r = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/apps?fields[apps]=name,bundleId&limit=200", headers={"Authorization": "Bearer " + t})
+          apps = json.load(urllib.request.urlopen(r))["data"]
+          for a in apps: print("App", a["id"], a["attributes"]["bundleId"], a["attributes"]["name"])
+          if not any(a["attributes"]["bundleId"] == "ch.plaintext.qrrechnung" for a in apps): raise SystemExit("keine App mit ch.plaintext.qrrechnung beim Team des Schlüssels")
+          PY
           K="$RUNNER_TEMP/AuthKey.p8"; printf '%s\n' "$ASC_KEY_P8" > "$K"
           cat > "$RUNNER_TEMP/upload.plist" <<'PLIST'
           <?xml version="1.0" encoding="UTF-8"?>
