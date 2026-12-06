@@ -40,6 +40,7 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
+import java.awt.FileDialog;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
@@ -59,6 +60,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -432,12 +434,10 @@ public final class Start {
 
     /** Schreibt die gespeicherten Eingaben (Zahlungsempfänger, gemerkte Korrekturen) in eine JSON-Datei, z.B. für einen zweiten Rechner. */
     private void exportieren() {
-        JFileChooser w = new JFileChooser();
-        w.setSelectedFile(new File("plaintext-qr-rechnung-daten.json"));
-        if (w.showSaveDialog(fenster) != JFileChooser.APPROVE_OPTION) {
+        Path ziel = dateiWaehlen("Daten exportieren", true, Path.of("plaintext-qr-rechnung-daten.json"), null);
+        if (ziel == null) {
             return;
         }
-        Path ziel = w.getSelectedFile().toPath();
         if (Files.exists(ziel) && JOptionPane.showConfirmDialog(fenster, ziel.getFileName() + " gibt es schon. Überschreiben?",
                 "Daten exportieren", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
@@ -452,13 +452,12 @@ public final class Start {
 
     /** Liest einen Export, prüft ihn und ersetzt nach Rückfrage die gespeicherten Eingaben. */
     private void importieren() {
-        JFileChooser w = new JFileChooser();
-        w.setFileFilter(new FileNameExtensionFilter("QR-Rechnung-Daten (JSON)", "json"));
-        if (w.showOpenDialog(fenster) != JFileChooser.APPROVE_OPTION) {
+        Path quelle = dateiWaehlen("Daten importieren", false, null, "QR-Rechnung-Daten (JSON)", "json");
+        if (quelle == null) {
             return;
         }
         try {
-            Daten d = Daten.ausJson(Files.readString(w.getSelectedFile().toPath()));
+            Daten d = Daten.ausJson(Files.readString(quelle));
             Empfaenger neu = d.empfaenger();
             String text = "Die gespeicherten Daten werden ersetzt durch:\n\n" + neu.name() + "\n" + neu.strasse() + " "
                     + neu.hausnummer() + "\n" + neu.plz() + " " + neu.ort() + " (" + neu.land() + ")\n"
@@ -473,7 +472,7 @@ public final class Start {
             empfaengerSetzen(neu);
             korrekturen = d.korrekturen();
             korrekturKnopfAktualisieren();
-            erfolg("Importiert: " + w.getSelectedFile().getName());
+            erfolg("Importiert: " + quelle.getFileName());
         } catch (IllegalArgumentException ex) {
             fehler(ex.getMessage());
         } catch (Exception ex) {
@@ -544,11 +543,42 @@ public final class Start {
     }
 
     private void waehlen() {
-        JFileChooser w = new JFileChooser();
-        w.setFileFilter(new FileNameExtensionFilter("Rechnungen (PDF, JPG, PNG, TIFF)", "pdf", "jpg", "jpeg", "png", "tif", "tiff"));
-        if (w.showOpenDialog(fenster) == JFileChooser.APPROVE_OPTION) {
-            laden(w.getSelectedFile().toPath());
+        Path p = dateiWaehlen("Rechnung öffnen", false, null, "Rechnungen (PDF, JPG, PNG, TIFF)",
+                "pdf", "jpg", "jpeg", "png", "tif", "tiff");
+        if (p != null) {
+            laden(p);
         }
+    }
+
+    /** In der App Sandbox (Mac App Store, Karte 2751) gibt nur der native Dialog Zugriff ausserhalb des Containers. */
+    static final boolean SANDBOX = System.getenv("APP_SANDBOX_CONTAINER_ID") != null;
+
+    /** Datei zum Öffnen oder Speichern wählen; {@code vorschlag} nur beim Speichern. Gibt null bei Abbruch zurück. */
+    private Path dateiWaehlen(String titel, boolean speichern, Path vorschlag, String beschreibung, String... endungen) {
+        if (SANDBOX) {
+            FileDialog d = new FileDialog(fenster, titel, speichern ? FileDialog.SAVE : FileDialog.LOAD);
+            if (vorschlag != null) {
+                if (vorschlag.getParent() != null) {
+                    d.setDirectory(vorschlag.getParent().toString());
+                }
+                d.setFile(vorschlag.getFileName().toString());
+            }
+            if (endungen.length > 0) {
+                d.setFilenameFilter((ordner, name) -> List.of(endungen).contains(
+                        name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT)));
+            }
+            d.setVisible(true);
+            return d.getFile() == null ? null : Path.of(d.getDirectory(), d.getFile());
+        }
+        JFileChooser w = new JFileChooser();
+        if (vorschlag != null) {
+            w.setSelectedFile(vorschlag.toFile());
+        }
+        if (endungen.length > 0) {
+            w.setFileFilter(new FileNameExtensionFilter(beschreibung, endungen));
+        }
+        int r = speichern ? w.showSaveDialog(fenster) : w.showOpenDialog(fenster);
+        return r == JFileChooser.APPROVE_OPTION ? w.getSelectedFile().toPath() : null;
     }
 
     /** Liest im Hintergrund (Texterkennung dauert Sekunden) und füllt danach das Formular. */
@@ -689,6 +719,12 @@ public final class Start {
             new Empfaenger(c.getName(), nn(c.getStreet()), nn(c.getHouseNo()), c.getPostalCode(), c.getTown(),
                     c.getCountryCode(), b.getAccount()).speichern();
             ergebnis = Ausgabe.neben(original);
+            if (SANDBOX) { // neben das Original darf die Sandbox nicht schreiben, ohne dass der Nutzer den Ort bestätigt
+                ergebnis = dateiWaehlen("PDF mit QR-Zahlteil speichern", true, ergebnis, null);
+                if (ergebnis == null) {
+                    return;
+                }
+            }
             Files.write(ergebnis, neu);
             erfolg("Gespeichert: " + ergebnis.getFileName());
             ordnerOeffnen.setVisible(true);

@@ -1,0 +1,93 @@
+# Mac App Store (Karte 2751): Bau mit App Sandbox, javacpp-Natives im Bundle, Selbsttest in der Sandbox.
+# Mit den Secrets MAS_APP_P12/MAS_INSTALLER_P12/MAS_P12_PASSWORD zusätzlich signiertes pkg samt Profil
+# und Prüfung bei Apple (altool --validate-app). Hochgeladen wird nur per workflow_dispatch mit hochladen=true;
+# das legt den Build in App Store Connect ab, eingereicht zur Prüfung wird dabei nichts.
+name: macstore
+on:
+  push:
+    branches: [master]
+    paths: ['src/**', 'pom.xml', '.github/workflows/macstore.yml']
+  pull_request:
+    paths: ['src/**', 'pom.xml', '.github/workflows/macstore.yml']
+  workflow_dispatch:
+    inputs:
+      hochladen:
+        description: 'signiertes pkg zu App Store Connect hochladen (keine Einreichung)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  macstore:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Bauen und testen
+        run: mvn -B verify -Djavacpp.platform=macosx-arm64
+      - name: Sandbox-Bau ad-hoc und Selbsttest in der Sandbox
+        run: |
+          VERSION=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          VERSION=$VERSION BUILD=${{ github.run_number }} src/packaging/macos-store/bauen.sh
+          target/store/Plaintext-QR-Rechnung.app/Contents/MacOS/Plaintext-QR-Rechnung --selbsttest
+          # Beleg, dass die Sandbox griff: javacpp hat nichts entpackt, der Container existiert
+          test -d ~/Library/Containers/ch.plaintext.qrrechnung/Data && ! test -e ~/Library/Containers/ch.plaintext.qrrechnung/Data/.javacpp
+      - name: Signatur vorbereiten
+        env:
+          MAS_APP_P12: ${{ secrets.MAS_APP_P12 }}
+          MAS_INSTALLER_P12: ${{ secrets.MAS_INSTALLER_P12 }}
+          MAS_P12_PASSWORD: ${{ secrets.MAS_P12_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$MAS_APP_P12" ] || [ -z "$MAS_INSTALLER_P12" ]; then echo "keine Store-Zertifikate: nur der ad-hoc-Bau"; exit 0; fi
+          kc="$RUNNER_TEMP/store.keychain-db"; kcpw=$(openssl rand -hex 16)
+          security create-keychain -p "$kcpw" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "$kcpw" "$kc"
+          for z in "$MAS_APP_P12" "$MAS_INSTALLER_P12"; do
+            printf %s "$z" | base64 --decode > "$RUNNER_TEMP/z.p12"
+            security import "$RUNNER_TEMP/z.p12" -k "$kc" -P "$MAS_P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productbuild
+            rm -f "$RUNNER_TEMP/z.p12"
+          done
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$kcpw" "$kc" > /dev/null
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          app=$(security find-identity -v -p codesigning "$kc" | sed -nE 's/.*"((3rd Party Mac Developer Application|Apple Distribution): .*)"/\1/p' | head -1)
+          pkg=$(security find-identity -v "$kc" | sed -nE 's/.*"((3rd Party Mac Developer Installer|Mac Installer Distribution): .*)"/\1/p' | head -1)
+          [ -n "$app" ] && [ -n "$pkg" ] || { echo "Identitäten fehlen:"; security find-identity -v "$kc"; exit 1; }
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          pip3 install --quiet --break-system-packages 'pyjwt[crypto]'
+          python3 src/packaging/macos-store/profil.py ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8 \
+            "$ASC_KEY_ID" "$ASC_ISSUER_ID" "$RUNNER_TEMP/store.provisionprofile"
+          { echo "APP_IDENT=$app"; echo "PKG_IDENT=$pkg"; echo "PROFIL=$RUNNER_TEMP/store.provisionprofile"; } >> "$GITHUB_ENV"
+          echo "App: $app / pkg: $pkg"
+      - name: Signiertes pkg bauen und bei Apple prüfen
+        if: env.APP_IDENT != ''
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM: LBJB82KFVS
+        run: |
+          BUILD=${{ github.run_number }} src/packaging/macos-store/bauen.sh
+          xcrun altool --validate-app -f target/store/Plaintext-QR-Rechnung.pkg -t macos \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          if [ "${{ inputs.hochladen }}" = true ]; then
+            xcrun altool --upload-app -f target/store/Plaintext-QR-Rechnung.pkg -t macos \
+              --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macstore
+          path: |
+            target/store/Plaintext-QR-Rechnung.pkg
+            target/store/app.entitlements
+          if-no-files-found: ignore
