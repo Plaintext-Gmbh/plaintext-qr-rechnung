@@ -32,7 +32,7 @@ jobs:
         with:
           name: screenshots
           path: ios/AppStore/screenshots
-      - name: Archiv (Release, unsigniert; signiert und hochgeladen wird auf dem Mac mit Daniels Team)
+      - name: Archiv (Release, unsigniert; signiert wird erst beim Upload)
         working-directory: ios
         run: |
           xcodebuild archive -project QRZahlteil.xcodeproj -scheme QRZahlteil -configuration Release \
@@ -43,3 +43,29 @@ jobs:
         with:
           name: archiv
           path: ios/build/QR-Rechnung.xcarchive.zip
+      # Nur von Hand (gh workflow run ios.yml): signiert über den ASC-API-Schlüssel (Cloud-Signatur, Team Daniel Marthaler) und lädt zu TestFlight hoch.
+      - name: TestFlight-Upload
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          umask 077
+          K="$RUNNER_TEMP/AuthKey.p8"; printf '%s\n' "$ASC_KEY_P8" > "$K"
+          cat > "$RUNNER_TEMP/upload.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>LBJB82KFVS</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>destination</key><string>upload</string>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/QR-Rechnung.xcarchive -exportOptionsPlist "$RUNNER_TEMP/upload.plist" \
+            -exportPath build/upload -allowProvisioningUpdates \
+            -authenticationKeyPath "$K" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          rm -f "$K"
