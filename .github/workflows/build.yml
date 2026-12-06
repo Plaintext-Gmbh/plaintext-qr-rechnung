@@ -44,6 +44,29 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then pre="xvfb-run -a"; else pre=""; fi
           $pre mvn -B verify -Djavacpp.platform=${{ matrix.plattform }}
           grep -h "Tests run" target/surefire-reports/*.txt
+      # Developer-ID-Signatur und Beglaubigung (Karte 2740). Ohne Secrets bleibt der Bau unsigniert wie bisher.
+      - name: Signatur vorbereiten (macOS)
+        if: runner.os == 'macOS'
+        env:
+          MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$MAC_CERT_P12" ]; then echo "keine Signatur-Secrets: unsigniert"; exit 0; fi
+          kc="$RUNNER_TEMP/signatur.keychain-db"; kcpw=$(openssl rand -hex 16)
+          security create-keychain -p "$kcpw" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "$kcpw" "$kc"
+          printf %s "$MAC_CERT_P12" | base64 --decode > "$RUNNER_TEMP/c.p12"
+          security import "$RUNNER_TEMP/c.p12" -k "$kc" -P "$MAC_CERT_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/c.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$kcpw" "$kc" > /dev/null
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          id=$(security find-identity -v -p codesigning "$kc" | sed -n 's/.*"Developer ID Application: \(.*\)"/\1/p' | head -1)
+          [ -n "$id" ] || { echo "keine Developer-ID-Identität im Schlüsselbund"; exit 1; }
+          printf %s "$ASC_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+          { echo "SIGN_KC=$kc"; echo "SIGN_NAME=$id"; } >> "$GITHUB_ENV"
+          echo "signiere als: Developer ID Application: $id"
       - name: App-Image mit eigenem Java (jpackage)
         run: |
           version=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
@@ -51,7 +74,22 @@ jobs:
           mkdir -p target/app
           cp target/lib/*.jar target/qr-rechnung.jar target/app/
           case "$RUNNER_OS" in Windows) icon=ico ;; macOS) icon=icns ;; *) icon=png ;; esac
-          jpackage --type app-image --name Plaintext-QR-Rechnung --app-version "$version" --vendor "Plaintext GmbH" \
+          sign=()
+          if [ -n "$SIGN_NAME" ]; then
+            # Die Beglaubigung prüft auch Mach-O-Dateien in Jars (javacpp samt tesseract-Programm, flatlaf): jede einzeln signieren
+            for j in "$PWD"/target/app/*.jar; do
+              x=$(mktemp -d); (cd "$x" && unzip -q "$j" -x '*.class')
+              libs=$(cd "$x" && find . -type f -exec file {} + | sed -n 's/^\.\/\(.*\): *Mach-O.*/\1/p')
+              if [ -n "$libs" ]; then
+                (cd "$x" && codesign --force --timestamp --options runtime --keychain "$SIGN_KC" \
+                  -s "Developer ID Application: $SIGN_NAME" $libs && zip -q "$j" $libs)
+                echo "signiert in $(basename "$j"): $libs"
+              fi
+              rm -rf "$x"
+            done
+            sign=(--mac-sign --mac-signing-key-user-name "$SIGN_NAME" --mac-signing-keychain "$SIGN_KC")
+          fi
+          jpackage "${sign[@]}" --type app-image --name Plaintext-QR-Rechnung --app-version "$version" --vendor "Plaintext GmbH" \
             --icon "src/packaging/Plaintext-QR-Rechnung.$icon" \
             --input target/app --main-jar qr-rechnung.jar --main-class ch.plaintext.qrzahlteil.Start \
             --add-modules java.base,java.desktop,java.logging,jdk.unsupported \
@@ -71,7 +109,21 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "Selbsttest fehlgeschlagen: $($p.ExitCode)" }
           Write-Host "Selbsttest OK (Exit 0)"
       - name: Paket
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          notar() {  # beglaubigen; bei Ablehnung das Protokoll von Apple zeigen
+            xcrun notarytool submit "$1" --key "$RUNNER_TEMP/asc.p8" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" \
+              --wait --timeout 60m | tee notar.txt
+            grep -q "status: Accepted" notar.txt || { xcrun notarytool log "$(sed -n 's/^  id: //p' notar.txt | head -1)" \
+              --key "$RUNNER_TEMP/asc.p8" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID"; exit 1; }
+          }
+          # App zuerst beglaubigen und Ticket anheften, damit sie auch ohne Netz startet (syspolicy_check)
+          if [ "$RUNNER_OS" = macOS ] && [ -n "$SIGN_NAME" ]; then
+            ditto -c -k --keepParent target/dist/Plaintext-QR-Rechnung.app app.zip
+            notar app.zip && xcrun stapler staple target/dist/Plaintext-QR-Rechnung.app && rm app.zip
+          fi
           case "$RUNNER_OS" in
             Linux)   cp README.md LICENSE NOTICE target/dist/Plaintext-QR-Rechnung/
                      tar -C target/dist -czf "${{ matrix.datei }}" Plaintext-QR-Rechnung ;;
@@ -80,7 +132,15 @@ jobs:
             macOS)   jpackage --type dmg --app-image target/dist/Plaintext-QR-Rechnung.app --name Plaintext-QR-Rechnung \
                        --app-version "$VERSION" --vendor "Plaintext GmbH" --dest target/dmg \
                        --mac-dmg-content src/packaging/macos-dmg/Zuerst-lesen_Read-me-first.txt
-                     mv target/dmg/*.dmg "${{ matrix.datei }}" ;;
+                     mv target/dmg/*.dmg "${{ matrix.datei }}"
+                     if [ -n "$SIGN_NAME" ]; then
+                       # jpackage signiert nur die App, nicht das DMG; spctl -t open verlangt beides
+                       codesign --timestamp --keychain "$SIGN_KC" -s "Developer ID Application: $SIGN_NAME" "${{ matrix.datei }}"
+                       notar "${{ matrix.datei }}"
+                       xcrun stapler staple "${{ matrix.datei }}"
+                       spctl -a -vvv -t open --context context:primary-signature "${{ matrix.datei }}"
+                       xcrun stapler validate target/dist/Plaintext-QR-Rechnung.app
+                     fi ;;
           esac
           ls -la "${{ matrix.datei }}"
       - uses: actions/upload-artifact@v4
